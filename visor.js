@@ -10,7 +10,7 @@ let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'h
 const FICH={terreno:['terreno.json',906e3],edificios:['edificios.json',482e3],calles:['calles.json',410e3],zonas:['zonas.json',496e3],near:['orto2.jpg',1185e3],orto:['orto1.jpg',1865e3],mid:['mid.jpg',1000e3],far:['far.jpg',283e3],pedra1:['pedra1.jpg',220e3],pedra2:['pedra2.jpg',90e3],lloses:['lloses.jpg',200e3],banderes:['banderes.jpg',35e3]},D={},img={};
 let leido=0;const total=Object.values(FICH).reduce((s,f)=>s+f[1],0);
 try{await Promise.all(Object.entries(FICH).map(async([k,[f]])=>{
-  const r=await fetch(f+'?v=14');if(!r.ok)throw Error(f);const tr=[];
+  const r=await fetch(f+'?v=15');if(!r.ok)throw Error(f);const tr=[];
   if(r.body){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;tr.push(value);leido+=value.length;$('pr').value=Math.min(.8,leido/total*.8);$('pt').textContent=`Carregant el poble, ${(leido/1e6).toFixed(1).replace('.',',')} MB`}}else tr.push(await r.arrayBuffer());
   const b=new Blob(tr,{type:f.endsWith('jpg')?'image/jpeg':'application/json'});
   if(f.endsWith('jpg')){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();img[k]=i}else D[k]=JSON.parse(await b.text());
@@ -22,7 +22,7 @@ const tactil=matchMedia('(pointer:coarse)').matches,flojo=tactil||(navigator.dev
 const cap={px0:Math.min(R.capabilities.maxTextureSize,flojo?3072:4096),px1:Math.min(R.capabilities.maxTextureSize,flojo?2048:4096),aniso:Math.min(8,R.capabilities.getMaxAnisotropy())};
 const E=new T.Scene(),cam=new T.PerspectiveCamera(50,1,1,120000);cam.rotation.order='YXZ';
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;
-Mundo.prepara(D.terreno);Mundo.orto=img.orto;
+Mundo.prepara(D.terreno);Mundo.orto=img.orto;Mundo.pxOrto=flojo?3072:4096;
 await fase('Pintant el terreny i els carrers',.84);const terra=Mundo.terreno(D,img,cap);E.add(terra);
 await fase('Aixecant els edificis',.9);Mundo.carrer.prepara(D);E.add(Mundo.edificios(D));E.add(Mundo.carrer.malla(img,cap),Mundo.parc.malla(img,cap,terra.children[0].material,D.terreno.levels[0].half));
 await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina(flojo),Mundo.vegetacio(D,flojo),Mundo.voreres(cap));

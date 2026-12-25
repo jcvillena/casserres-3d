@@ -114,9 +114,9 @@ const TIPO={pared:0,teja:1,metal:2,llano:3,iglesia:4,nave:5,liso:6};
 Mundo.uNoche={value:0};
 function matEdificio(){
   const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  m.onBeforeCompile=s=>{s.uniforms.uN=Mundo.uNoche;
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aW;attribute float aT;varying vec4 vW;varying float vT;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=aW;vT=aT;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vW;varying float vT;uniform float uN;vec3 luz=vec3(0.);\n'+RUIDO+`
+  m.onBeforeCompile=s=>{s.uniforms.uN=Mundo.uNoche;s.uniforms.uO={value:texOrto()};
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aW;attribute float aT;attribute vec2 aO;varying vec2 vO;varying vec4 vW;varying float vT;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=aW;vT=aT;vO=aO;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vW;varying float vT;varying vec2 vO;uniform sampler2D uO;uniform float uN;vec3 luz=vec3(0.);\n'+RUIDO+`
 float caja(vec2 p,vec2 a,vec2 b,vec2 w){vec2 q=smoothstep(a-w,a+w,p)*(1.-smoothstep(b-w,b+w,p));return q.x*q.y;}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
     {vec2 fw=max(fwidth(vW.xy),vec2(1e-4));vec3 c=diffuseColor.rgb;float cerca=1.-smoothstep(.03,.25,max(fw.x,fw.y));
@@ -143,6 +143,10 @@ float caja(vec2 p,vec2 a,vec2 b,vec2 w){vec2 q=smoothstep(a-w,a+w,p)*(1.-smooths
       }
       if(vT>4.5){c*=mix(1.,.9+.1*step(.5,fract(vW.x*3.2/.5)),cerca);float v=caja(vec2(p.x,vW.y),vec2(.1,vW.z*3.-1.6),vec2(.9,vW.z*3.-.7),vec2(w.x,w.y*3.));c=mix(c,vec3(.1,.13,.15),v*.8);luz+=vec3(.8,.85,.8)*v*uN*.25*step(.6,sd);}
       if(vT>3.5&&vT<4.5&&vW.x>=0.){float v=caja(vec2(p.x,vW.y),vec2(.44,4.),vec2(.56,5.6),vec2(w.x,w.y*3.))*step(.45,r);c=mix(c,vec3(.05),v);luz+=vec3(1.,.6,.25)*v*uN*.6;}
+    }else if(vT<3.5&&vO.x>0.){ // teulada real, de l'ortofoto
+      vec3 o=texture2D(uO,vO).rgb;float lo=dot(o,vec3(.3,.59,.11));c=max(mix(vec3(lo),o,vT<1.5?1.3:1.05),0.)*(vT<1.5?vec3(.76,.67,.6):vec3(.76));float k=0.;
+      if(vT<1.5){vec2 q=vec2(vW.x/.24,vW.y/.4);k=1.-smoothstep(.15,.6,max(fw.x/.24,fw.y/.4));c*=mix(1.,(.72+.42*sin(fract(q.x)*3.1416))*(.88+.14*fract(q.y))*(.88+.24*hh(floor(q))),k);}
+      else if(vT<2.5)c*=mix(1.,.9+.12*sin(vW.x/.18*6.2832)*.5+.06,1.-smoothstep(.2,.8,fw.x/.18));
     }else if(vT<1.5){ // teja árabe
       vec2 q=vec2(vW.x/.24,vW.y/.4);float cc=1.-smoothstep(.15,.6,max(fw.x/.24,fw.y/.4));c*=mix(1.,(.68+.45*sin(fract(q.x)*3.1416))*(.86+.14*fract(q.y))*(.85+.3*hh(floor(q))),cc);
       c*=.86+.28*vn(vW.xy*.7+vW.w*40.);
@@ -151,11 +155,13 @@ float caja(vec2 p,vec2 a,vec2 b,vec2 w){vec2 q=smoothstep(a-w,a+w,p)*(1.-smooths
     diffuseColor.rgb=c;}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=luz;')};
   return m;
 }
-class Lote{constructor(){this.p=[];this.n=[];this.c=[];this.w=[];this.t=[]}
-  v(x,y,n,N,col,w,t){this.p.push(x,y,-n);this.n.push(N[0],N[1],-N[2]);this.c.push(col.r,col.g,col.b);this.w.push(w[0],w[1],w[2],w[3]);this.t.push(t)}
+// ortofoto del poble per a les teulades
+function texOrto(){const c=document.createElement('canvas'),w=Math.min(Mundo.orto?Mundo.orto.width:1,Mundo.pxOrto||4096);c.width=w;c.height=Math.max(1,w*.625|0);if(Mundo.orto)c.getContext('2d').drawImage(Mundo.orto,0,0,c.width,c.height);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+class Lote{constructor(){this.o=[];this.p=[];this.n=[];this.c=[];this.w=[];this.t=[]}
+  v(x,y,n,N,col,w,t,o){this.o.push(o?o[0]:0,o?o[1]:0);this.p.push(x,y,-n);this.n.push(N[0],N[1],-N[2]);this.c.push(col.r,col.g,col.b);this.w.push(w[0],w[1],w[2],w[3]);this.t.push(t)}
   // cuadrilátero a,b (abajo) c,d (arriba) en [este, altura, norte]
   q(a,b,c,d,N,col,W,t){[[a,0],[b,1],[c,2],[a,0],[c,2],[d,3]].forEach(([p,i])=>this.v(p[0],p[1],p[2],N,col,W[i],t))}
-  malla(mat){const g=new T.BufferGeometry(),f=(a,k)=>new T.BufferAttribute(new Float32Array(a),k);g.setAttribute('position',f(this.p,3));g.setAttribute('normal',f(this.n,3));g.setAttribute('color',f(this.c,3));g.setAttribute('aW',f(this.w,4));g.setAttribute('aT',f(this.t,1));const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m}}
+  malla(mat){const g=new T.BufferGeometry(),f=(a,k)=>new T.BufferAttribute(new Float32Array(a),k);g.setAttribute('position',f(this.p,3));g.setAttribute('normal',f(this.n,3));g.setAttribute('color',f(this.c,3));g.setAttribute('aW',f(this.w,4));g.setAttribute('aT',f(this.t,1));g.setAttribute('aO',f(this.o,2));const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m}}
 function corta(P,s0,signo,S){const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],da=(S(a)-s0)*signo,db=(S(b)-s0)*signo;if(da>=0)o.push(a);if(da*db<0){const t=da/(da-db);o.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])}}return o}
 function caja(l,cx,cn,ux,un,w,d,y0,y1,col,t=6,W){ // caja orientada; u = eje del ancho
   const vx=-un,vn=ux,P=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[cx+ux*a+vx*b,cn+un*a+vn*b]);
@@ -163,7 +169,7 @@ function caja(l,cx,cn,ux,un,w,d,y0,y1,col,t=6,W){ // caja orientada; u = eje del
   for(const y of[y0,y1])l.q([P[0][0],y,P[0][1]],[P[1][0],y,P[1][1]],[P[2][0],y,P[2][1]],[P[3][0],y,P[3][1]],[0,y===y1?1:-1,0],col,[0,0,0,0].map(()=>[-1,5,0,.5]),t);
 }
 Mundo.edificios=D=>{
-  const lotes=new Map(),mat=matEdificio(),col=new T.Color();
+  const lotes=new Map(),mat=matEdificio(),col=new T.Color(),[ox0,on0,ox1,on1]=Mundo.ORTO;
   D.edificios.forEach((b,id)=>{
     let P=[];for(let i=0;i<b.p.length;i+=2)P.push([b.p[i]/10,b.p[i+1]/10]);
     let A=0;P.forEach((a,i)=>{const c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]});if(A<0)P.reverse();A=Math.abs(A/2);
@@ -175,8 +181,10 @@ Mundo.edificios=D=>{
     const viejo=cx>-240&&cx<20&&cn>40&&cn<260||b.k!==2&&/farm/.test(b.c),piedra=b.k===3||b.pedra||viejo&&r<.45||Math.abs(cx)>900&&cx<2500&&r<.4;
     const cp=new T.Color(piedra?PIEDRA[r2*3|0]:b.k===2?['#d9d2c2','#c9c3b6','#d8cdb4','#bfb6a4'][r2*4|0]:PARED[r2*PARED.length|0]).multiplyScalar(.9+.15*r);
     const ct=new T.Color(b.k===2?METAL[r*METAL.length|0]:TEJA[r2*7.3%1*TEJA.length|0]);
+    const tl=(window.TEULADES||[])[id]||'0',tk=+tl[0],real=(tk===1||tk===2)&&Mundo.orto&&b.x0>ox0+1&&b.x1<ox1-1&&b.n0>on0+1&&b.n1<on1-1;if(tk===1||tk===2)ct.set('#'+tl.slice(1)),tk===1?(ct.r*=.8,ct.g*=.66,ct.b*=.56):ct.multiplyScalar(.8);
+    const enc=1-.9/Math.max(4,Math.sqrt(A)*.6),UV=real?p=>[(cx+(p[0]-cx)*enc-ox0)/(ox1-ox0),(cn+(p[1]-cn)*enc-on0)/(on1-on0)]:()=>null;
     if(b.k===2&&b.f>1&&A<900)b.k=0;
-    const tp=b.k===3?TIPO.iglesia:b.k===2?TIPO.nave:TIPO.pared,plano=b.k===1||(!b.teules&&b.k===0&&A>420&&r<.6);
+    const tp=b.k===3?TIPO.iglesia:b.k===2?TIPO.nave:TIPO.pared,plano=b.k===1||(!b.teules&&tk!==1&&b.k===0&&A>420&&r<.6);
     const a=angels?.278:b.a,dn=[-Math.sin(a),Math.cos(a)],S=p=>p[0]*dn[0]+p[1]*dn[1],ss=P.map(S),s0=Math.min(...ss),s1=Math.max(...ss),mid=(s0+s1)/2,hw=(s1-s0)/2;
     const sube=plano?0:Math.min(hw*({2:.14,3:.42}[b.k]||.3),b.k===2?2.4:b.k===3?4.5:2.7),RY=p=>y1+sube*(1-Math.abs(S(p)-mid)/hw);
     b.ytop=y1+sube;
@@ -188,11 +196,11 @@ Mundo.edificios=D=>{
         const W=(t,y)=>[u(t),y-base,alto,wsd];
         l.q([pa[0],y0,pa[1]],[pb[0],y0,pb[1]],[pb[0],yb,pb[1]],[pa[0],ya,pa[1]],N,cp,[W(A_,y0),W(B_,y0),W(B_,yb),W(A_,ya)],b.k===1||b.c==='nichos'?TIPO.liso:tp)}
     });
-    const tri=(Q,yf,N,c,t,uv)=>{if(Q.length<3)return;const v=Q.map(p=>new T.Vector2(p[0],p[1]));for(const f of T.ShapeUtils.triangulateShape(v,[]))for(const i of f)l.v(Q[i][0],yf(Q[i]),Q[i][1],N,c,uv(Q[i]),t)};
-    if(plano)tri(P,()=>y1,[0,1,0],col.set(b.k===1?'#b08a70':'#b5a08c').clone(),TIPO.llano,p=>[p[0],p[1],0,r]);
+    const tri=(Q,yf,N,c,t,uv)=>{if(Q.length<3)return;const v=Q.map(p=>new T.Vector2(p[0],p[1]));for(const f of T.ShapeUtils.triangulateShape(v,[]))for(const i of f)l.v(Q[i][0],yf(Q[i]),Q[i][1],N,c,uv(Q[i]),t,UV(Q[i]))};
+    if(plano)tri(P,()=>y1,[0,1,0],tk===1||tk===2?ct:col.set(b.k===1?'#b08a70':'#b5a08c').clone(),TIPO.llano,p=>[p[0],p[1],0,r]);
     else{
       const e=b.k===1?.1:.38,O=P.map((p,i)=>{const a=P[(i+P.length-1)%P.length],c=P[(i+1)%P.length],n=(u,v)=>{const L=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[(v[1]-u[1])/L,-(v[0]-u[0])/L]},n1=n(a,p),n2=n(p,c),k=Math.max(.45,1+n1[0]*n2[0]+n1[1]*n2[1]);return[p[0]+(n1[0]+n2[0])*e/k,p[1]+(n1[1]+n2[1])*e/k]});
-      const pend=sube/hw,m=Math.hypot(1,pend),yf=p=>RY(p)+.13,tt=b.k===2?TIPO.metal:TIPO.teja;
+      const pend=sube/hw,m=Math.hypot(1,pend),yf=p=>RY(p)+.13,tt=tk===1?TIPO.teja:tk===2||b.k===2?TIPO.metal:TIPO.teja;
       for(const sg of[-1,1])tri(corta(O,mid,sg,S),yf,[dn[0]*sg*pend/m,1/m,dn[1]*sg*pend/m],ct,tt,p=>[p[0]*Math.cos(a)+p[1]*Math.sin(a),Math.abs(S(p)-mid)*m,0,r]);
       const cf=ct.clone().multiplyScalar(.7);O.forEach((p,i)=>{const q=O[(i+1)%O.length],len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.05)return;const N=[(q[1]-p[1])/len,0,-(q[0]-p[0])/len],w=[-1,5,0,.5],da=S(p)-mid,db=S(q)-mid,t=da*db<0?[0,da/(da-db),1]:[0,1];
         for(let k=0;k<t.length-1;k++){const x=[lerp(p[0],q[0],t[k]),lerp(p[1],q[1],t[k])],y=[lerp(p[0],q[0],t[k+1]),lerp(p[1],q[1],t[k+1])];l.q([x[0],yf(x)-.2,x[1]],[y[0],yf(y)-.2,y[1]],[y[0],yf(y),y[1]],[x[0],yf(x),x[1]],N,cf,[w,w,w,w],6)}});
