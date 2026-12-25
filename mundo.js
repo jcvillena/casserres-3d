@@ -71,6 +71,8 @@ function pinta(img,imgHalf,half,px,D,nivel){
   for(const r of R)if(/motorway|secondary|tertiary/.test(r.c)){linea(r,ANCHO[r.c]+1.4,'#aaa69d')}
   for(const r of R)if(/motorway|secondary|tertiary/.test(r.c)){linea(r,ANCHO[r.c],'#68686c')}
   if(nivel===0){g.setLineDash([3,4]);for(const r of R)if(/secondary|tertiary/.test(r.c))linea(r,.18,'#ffffffc0');g.setLineDash([])}
+  // les dues places asfaltades, per damunt dels carrers que les creuen
+  if(nivel<2)for(const z of Z)if(/^Plaça de (Santa Maria|l'Ajuntament)/.test(z.n)){zona(z,'#7d7c7c');if(z.n.endsWith('Maria')){g.lineWidth=3.4;g.strokeStyle='#7d7c7c';g.stroke()}}
   for(const z of Z)if(z.t==='pitch'){const q=[];for(let i=0;i<z.p.length;i+=2)q.push([z.p[i]/10,z.p[i+1]/10]);
     let a=0;for(let i=0;i<q.length;i++){const m=q[i],n=q[(i+1)%q.length];a+=m[0]*n[1]-n[0]*m[1]}a=Math.abs(a/2);
     zona(z,a>2500?'#587c42':'#5e7fa3');g.save();g.beginPath();cam(z.p,1);g.clip();g.lineWidth=.5;g.strokeStyle='#fff';
@@ -193,7 +195,7 @@ Mundo.edificios=D=>{
       if(b.k===0&&A>45&&r>.25){const t=(r*7%1-.5)*.5,k=hw*.45*(r2>.5?1:-1),px=cx+dn[0]*k+Math.cos(a)*t*6,pn=cn+dn[1]*k+Math.sin(a)*t*6;if(dentroP(P,px,pn))caja(l,px,pn,Math.cos(a),Math.sin(a),.7,.7,y1,RY([px,pn])+1.1,cp)}
     }
     if(angels){ // campanario cuadrado con balaustrada, a la derecha de la fachada de poniente
-      const C=[-102.1,94.5],f=[-.3,.954],inn=[.954,.3],w=5.2,tx=C[0]+f[0]*w/2+inn[0]*w/2,tn=C[1]+f[1]*w/2+inn[1]*w/2,h=base+21,c2=new T.Color('#b5a282'),osc=new T.Color('#1d1a17');
+      const C=[-102.1,94.5],f=[-.3,.954],inn=[.954,.3],w=5.2,tx=C[0]+f[0]*w/2+inn[0]*w/2,tn=C[1]+f[1]*w/2+inn[1]*w/2,h=base+20,c2=new T.Color('#b5a282'),osc=new T.Color('#1d1a17');
       caja(l,tx,tn,...inn,w,w,g0,h,c2,TIPO.iglesia,(x,y)=>[-1-x/3.2,y,0,.5]);caja(l,tx,tn,...inn,w+.5,w+.5,h-6,h-5.6,c2);caja(l,tx,tn,...inn,w+.7,w+.7,h-.2,h+.25,c2);
       for(const[ax,an]of[inn,f]){const bx=-an,bn=ax;caja(l,tx,tn,ax,an,1.5,w+.08,h-4.7,h-1.6,osc);caja(l,tx,tn,ax,an,w,.22,h+.25,h+.25,c2);for(const s of[-1,1]){const ox=tx+bx*s*(w/2),on=tn+bn*s*(w/2);caja(l,ox,on,ax,an,w+.3,.28,h+1.1,h+1.3,c2);for(let i=-4;i<=4;i++)caja(l,ox+ax*i*.62,on+an*i*.62,ax,an,.22,.2,h+.2,h+1.15,c2)}}
       const m=[-104.8-.2,103.2];caja(l,m[0],m[1],...f,2,.35,g0,base+3.2,new T.Color('#3a2417'));caja(l,m[0],m[1],...f,3,.45,base+3.2,base+3.6,c2);
