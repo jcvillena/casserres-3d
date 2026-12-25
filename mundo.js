@@ -78,6 +78,8 @@ function pinta(img,imgHalf,half,px,D,nivel){
     g.strokeStyle=g.fillStyle='#68686c';g.lineWidth=O.r2-O.r1+.6;g.beginPath();g.arc(O.x,O.n,(O.r1+O.r2-.6)/2,0,7);g.stroke();for(const t of O.illes){g.beginPath();t.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.closePath();g.lineWidth=1;g.fill();g.stroke()}}
   // carrer del davant del bloc 330, on l'ortofoto té ombres i cotxes
   if(nivel===0){g.beginPath();[[-130,74],[-112,78],[-98,90],[-107,97],[-118,92],[-131,86]].forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.closePath();g.fillStyle='#7d7c7c';g.fill()}
+  // esplanada de l'ermita de l'Antiguitat
+  if(nivel===0){g.beginPath();[[50.6,268],[52.7,270.2],[59.2,272.3],[63.4,267.7],[74.5,255.6],[63.8,242],[60.5,238],[53,240]].forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.closePath();g.fillStyle='#7c7b7c';g.fill()}
   // les dues places asfaltades, per damunt dels carrers que les creuen
   if(nivel<2)for(const z of Z)if(/^Plaça de (Santa Maria|l'Ajuntament)/.test(z.n)){zona(z,'#7d7c7c');if(z.n.endsWith('Maria')){g.lineWidth=3.4;g.strokeStyle='#7d7c7c';g.stroke()}}
   for(const z of Z)if(z.t==='pitch'&&!(z.p[0]>-6250&&z.p[0]<3750&&z.p[1]>-3750&&z.p[1]<2500)){const q=[];for(let i=0;i<z.p.length;i+=2)q.push([z.p[i]/10,z.p[i+1]/10]);
@@ -178,7 +180,7 @@ Mundo.edificios=(D,nomes)=>{ // nomes: refà només el lot amb aquesta clau
     let P=[];for(let i=0;i<b.p.length;i+=2)P.push([b.p[i]/10,b.p[i+1]/10]);
     let A=0;P.forEach((a,i)=>{const c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]});if(A<0)P.reverse();A=Math.abs(A/2);
     const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cn=P.reduce((s,p)=>s+p[1],0)/P.length;
-    const G=P.map(p=>Mundo.suelo(...p)),g0=Math.min(...G),g1=Math.max(...G),base=g0+Math.min(g1-g0,2.5)*.5,y1=Math.max(base+b.h,g1+2.2);
+    const G=P.map(p=>Mundo.suelo(...p)),g0=Math.min(...G),g1=Math.max(...G),base=g0+Math.min(g1-g0,2.5)*.5,y1=Math.max(base+b.h,g1+(b.e==='foto'?1:2.2));
     b.P=P;b.cx=cx;b.cn=cn;b.base=base;b.y1=y1;b.area=A;b.id=id;b.x0=Math.min(...P.map(p=>p[0]));b.x1=Math.max(...P.map(p=>p[0]));b.n0=Math.min(...P.map(p=>p[1]));b.n1=Math.max(...P.map(p=>p[1]));
     const key=Math.floor(cx/500)+','+Math.floor(cn/500);b.lot=key;let l=lotes.get(key);if(!l)lotes.set(key,l=new Lote());
     const r=hash(id+1),r2=hash(id*1.7+3),angels=b.n.includes('dels Àngels');
@@ -208,7 +210,7 @@ Mundo.edificios=(D,nomes)=>{ // nomes: refà només el lot amb aquesta clau
       for(const sg of[-1,1])tri(corta(O,mid,sg,S),yf,[dn[0]*sg*pend/m,1/m,dn[1]*sg*pend/m],ct,tt,p=>[p[0]*Math.cos(a)+p[1]*Math.sin(a),Math.abs(S(p)-mid)*m,0,r]);
       const cf=ct.clone().multiplyScalar(.7);O.forEach((p,i)=>{const q=O[(i+1)%O.length],len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.05)return;const N=[(q[1]-p[1])/len,0,-(q[0]-p[0])/len],w=[-1,5,0,.5],da=S(p)-mid,db=S(q)-mid,t=da*db<0?[0,da/(da-db),1]:[0,1];
         for(let k=0;k<t.length-1;k++){const x=[lerp(p[0],q[0],t[k]),lerp(p[1],q[1],t[k])],y=[lerp(p[0],q[0],t[k+1]),lerp(p[1],q[1],t[k+1])];l.q([x[0],yf(x)-.2,x[1]],[y[0],yf(y)-.2,y[1]],[y[0],yf(y),y[1]],[x[0],yf(x),x[1]],N,cf,[w,w,w,w],6)}});
-      if(b.k===0&&!b.cega&&A>45&&r>.25){const t=(r*7%1-.5)*.5,k=hw*.45*(r2>.5?1:-1),px=cx+dn[0]*k+Math.cos(a)*t*6,pn=cn+dn[1]*k+Math.sin(a)*t*6;if(dentroP(P,px,pn))caja(l,px,pn,Math.cos(a),Math.sin(a),.7,.7,y1,RY([px,pn])+1.1,cp)}
+      if(b.k===0&&!b.cega&&b.c!=='nichos'&&A>45&&r>.25){const t=(r*7%1-.5)*.5,k=hw*.45*(r2>.5?1:-1),px=cx+dn[0]*k+Math.cos(a)*t*6,pn=cn+dn[1]*k+Math.sin(a)*t*6;if(dentroP(P,px,pn))caja(l,px,pn,Math.cos(a),Math.sin(a),.7,.7,y1,RY([px,pn])+1.1,cp)}
     }
     if(angels){ // campanario cuadrado con balaustrada, a la derecha de la fachada de poniente
       const C=[-102.1,94.5],f=[-.3,.954],inn=[.954,.3],w=5.2,tx=C[0]+f[0]*w/2+inn[0]*w/2,tn=C[1]+f[1]*w/2+inn[1]*w/2,h=base+20,c2=new T.Color('#b5a282'),osc=new T.Color('#1d1a17');
