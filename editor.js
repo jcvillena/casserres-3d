@@ -100,7 +100,9 @@ function fes(text){text=text.trim().slice(0,400);if(!text)return;let t=net(text)
 const num=x=>(+x).toFixed(x<10&&x%1?1:0).replace('.',',');
 function refes(){if(!sel)return;if(sel.k==='casa'){const b=A.edifici(D,dada()||{k:'casa',casa:sel.b.id},!dada());if(b&&!b.major)v.refesCasa(b)}else v.refesArbres();notes()}
 const redueix=async f=>{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),e=Math.min(1,2400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*e);c.height=Math.round(b.height*e);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();return new Promise((s,n)=>c.toBlob(x=>x?s(x):n(Error('foto')),'image/jpeg',.86))};
-async function foto(f){if(!f||!sel)return;const s=sel;estat('Pujant la foto…');try{const a=await assets.upload(await redueix(f));const abans=sel;sel=s;const d=crea();d.foto=[...(d.foto||[]),a.id];if(on)d.punts={...(d.punts||{}),[a.id]:[+on.x.toFixed(1),+on.n.toFixed(1),rumb==null?null:Math.round(rumb),Math.round(on.e)]};d.pendent=true;desa(s.id);if(s.k==='arbre')v.refesArbres();sel=abans;if(sel===s){missatge=LOCAL?'Foto desada en aquest mòbil. Quan acabis, prem «Envia\'ls amb les fotos».':'Foto desada. En Claude la mirarà i ho passarà al 3D.';pinta()}else diu('Foto desada.')}catch(e){estat('No s\'ha pogut pujar la foto. Torna-ho a provar.')}}
+// les de la galeria poden ser d'un altre dia: no s'hi apunta la posició d'ara
+async function galeria(fs){const s=sel;for(const f of[...fs].slice(0,10))await foto(f,true,s)}
+async function foto(f,vella,s=sel){if(!f||!s)return;estat('Pujant la foto…');try{const a=await assets.upload(await redueix(f));const abans=sel;sel=s;const d=crea();d.foto=[...(d.foto||[]),a.id];if(on&&!vella)d.punts={...(d.punts||{}),[a.id]:[+on.x.toFixed(1),+on.n.toFixed(1),rumb==null?null:Math.round(rumb),Math.round(on.e)]};d.pendent=true;desa(s.id);if(s.k==='arbre')v.refesArbres();sel=abans;if(sel===s){missatge=LOCAL?'Foto desada en aquest mòbil. Quan acabis, prem «Envia\'ls amb les fotos».':'Foto desada. En Claude la mirarà i ho passarà al 3D.';pinta()}else diu('Foto desada.')}catch(e){estat('No s\'ha pogut pujar la foto. Torna-ho a provar.')}}
 
 // ---------- la foto aèria del lloc, girada com la vista ----------
 let gran=false,aeria=null;
@@ -128,7 +130,7 @@ function pinta(){bot.setAttribute('aria-pressed',ed.actiu);document.body.classLi
   if(sel.k==='arbre')for(const[k,t,a,b]of[['h','Alçada',.5,25],['w','Amplada',.4,20]]){const o=el('span',{textContent:num(q[k])+' m'}),r=el('input',{type:'range',min:0,max:100,step:1,value:100*Math.sqrt((q[k]-a)/(b-a))||0});r.setAttribute('aria-label',t);const val=()=>+(a+(b-a)*(r.value/100)**2).toFixed(1);
     r.oninput=()=>{o.textContent=num(val())+' m';if(dada()){dada()[k]=val();pintaAeria()}};r.onchange=()=>{missatge='';const nou=!dada();crea()[k]=val();desa(sel.id);v.refesArbres();marca();if(nou)pinta()};f.push(el('div',{className:'mida'},el('span',{textContent:t}),r,o))}
   const b=el('div',{className:'fila'});
-  if(assets)b.append(el('label',{className:'b'},'Foto',el('input',{type:'file',accept:'image/*',onchange:e=>foto(e.target.files[0]),...(LOCAL?{capture:'environment'}:{})})));
+  if(assets)b.append(...(LOCAL?[el('label',{className:'b'},'Fes una foto',el('input',{type:'file',accept:'image/*',capture:'environment',onchange:e=>foto(e.target.files[0])}))]:[]),el('label',{className:'b'},LOCAL?'De la galeria':'Afegeix fotos',el('input',{type:'file',accept:'image/*',multiple:true,onchange:e=>galeria(e.target.files)})));
   if(sel.k==='arbre')b.append(boto('Mou-lo',()=>{mou=true;pinta()}),boto('Treu-lo',()=>{const s=sel;if(!s.de){delete A.dades[s.id]}else crea().tret=true;desa(s.id);v.refesArbres();notes();sel=null;missatge='Arbre tret.';pinta()}));
   if(d)b.append(boto('Desfés',()=>{const s=sel;delete A.dades[s.id];desa(s.id);refes();sel=null;missatge='Desfet: torna a ser com abans.';pinta()}));
   if(b.childNodes.length)f.push(b);
