@@ -10,7 +10,7 @@ let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'h
 const FICH={terreno:['terreno.json',906e3],edificios:['edificios.json',482e3],calles:['calles.json',410e3],zonas:['zonas.json',496e3],near:['orto2.jpg',1185e3],orto:['orto1.jpg',1865e3],mid:['mid.jpg',1000e3],far:['far.jpg',283e3],pedra1:['pedra1.jpg',220e3],pedra2:['pedra2.jpg',90e3],lloses:['lloses.jpg',200e3],banderes:['banderes.jpg',35e3]},D={},img={};
 let leido=0;const total=Object.values(FICH).reduce((s,f)=>s+f[1],0);
 try{await Promise.all(Object.entries(FICH).map(async([k,[f]])=>{
-  const r=await fetch(f+'?v=20');if(!r.ok)throw Error(f);const tr=[];
+  const r=await fetch(f+'?v=21');if(!r.ok)throw Error(f);const tr=[];
   if(r.body){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;tr.push(value);leido+=value.length;$('pr').value=Math.min(.8,leido/total*.8);$('pt').textContent=`Carregant el poble, ${(leido/1e6).toFixed(1).replace('.',',')} MB`}}else tr.push(await r.arrayBuffer());
   const b=new Blob(tr,{type:f.endsWith('jpg')?'image/jpeg':'application/json'});
   if(f.endsWith('jpg')){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();img[k]=i}else D[k]=JSON.parse(await b.text());
@@ -25,7 +25,7 @@ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpd
 Mundo.prepara(D.terreno);Mundo.orto=img.orto;Mundo.orto2=img.near;Mundo.pxOrto=flojo?3072:4096;
 await fase('Pintant el terreny i els carrers',.84);const terra=Mundo.terreno(D,img,cap);E.add(terra);
 await fase('Aixecant els edificis',.9);Mundo.carrer.prepara(D);Mundo.arranja.edificis(D);const cases3d=Mundo.edificios(D);E.add(cases3d);E.add(Mundo.carrer.malla(img,cap),Mundo.parc.malla(img,cap,terra.children[0].material,D.terreno.levels[0].half));
-await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina(flojo),Mundo.vegetacio(D,flojo),Mundo.voreres(cap));
+await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina(flojo),Mundo.vegetacio(D,flojo),Mundo.vegetacio(D,flojo,Mundo.ROT.plantes),Mundo.voreres(cap));
 let arr3d=Mundo.arranja.arbres(D,flojo,bosque);E.add(arr3d);
 E.fog=new T.FogExp2(0xffffff,2.9e-5);
 const sol=new T.DirectionalLight(0xffffff,3),cieloL=new T.HemisphereLight(0xffffff,0x8a7a60,1);sol.castShadow=true;sol.shadow.mapSize.setScalar(flojo?2048:4096);sol.shadow.normalBias=.35;sol.shadow.bias=-.0004;E.add(sol,sol.target,cieloL);

@@ -37,8 +37,8 @@ A.net=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 A.clau=(x,n)=>`t${Math.round(x*10)}_${Math.round(n*10)}`.replace(/-/g,'m');
 A.edificis=D=>{for(const k in A.dades)A.edifici(D,A.dades[k])};
 A.edifici=(D,d,treu)=>{if(!d||d.k!=='casa')return null;const b=D.edificios[d.casa];if(!b)return null;
-  if(!b.orig)b.orig={h:b.h,f:b.f};b.h=b.orig.h;b.f=b.orig.f;b.paret=b.material=null;if(b.major||treu)return b;
-  if(d.plantes>0){b.h=d.plantes*3+.4;b.f=d.plantes}b.paret=/^#[0-9a-f]{6}$/i.test(d.paret||'')?d.paret:null;b.material=d.material||null;return b};
+  if(!b.orig)b.orig={h:b.h,f:b.f};b.h=b.orig.h;b.f=b.orig.f;b.paret=b.material=null;b.cega=false;if(b.major||treu)return b;
+  if(d.plantes>0){b.h=d.plantes*3+.4;b.f=d.plantes}b.paret=/^#[0-9a-f]{6}$/i.test(d.paret||'')?d.paret:null;b.material=d.material||null;b.cega=!!d.cega;return b};
 // arbres: els originals es treuen de la massa i els canviats es dibuixen a part
 A.arbres=(D,flojo,bosque)=>{const l=[];const ama=new Set();
   for(const k in A.dades){const d=A.dades[k];if(d.k!=='arbre')continue;if(d.de)ama.add(d.de);if(d.tret)continue;const e=A.ESP[d.especie]||A.ESP.caducifoli;

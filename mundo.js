@@ -74,7 +74,10 @@ function pinta(img,imgHalf,half,px,D,nivel){
   for(const a of (window.VORERES||{a:[]}).a){g.beginPath();cam(a,1);g.fillStyle='#737273';g.fill()}
   for(const r of R)if(/residential|living|pedestrian/.test(r.c))linea(r,ANCHO[r.c],r.c==='residential'?'#7c7b7c':'#a59a8b');
   for(const r of R)if(/motorway|secondary|tertiary/.test(r.c)){linea(r,ANCHO[r.c],'#68686c')}
-  if(nivel===0){g.setLineDash([3,4]);for(const r of R)if(/secondary|tertiary/.test(r.c))linea(r,.18,'#ffffffc0');g.setLineDash([])}
+  if(nivel===0){g.setLineDash([3,4]);const O=Mundo.ROT,prop=(x,n)=>Math.hypot(x/10-O.x,n/10-O.n)<O.r2+3;for(const r of R)if(/secondary|tertiary/.test(r.c)&&!prop(r.p[0],r.p[1])&&!prop(...r.p.slice(-2)))linea(r,.18,'#ffffffc0');g.setLineDash([]);
+    g.strokeStyle=g.fillStyle='#68686c';g.lineWidth=O.r2-O.r1+.6;g.beginPath();g.arc(O.x,O.n,(O.r1+O.r2-.6)/2,0,7);g.stroke();for(const t of O.illes){g.beginPath();t.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.closePath();g.lineWidth=1;g.fill();g.stroke()}}
+  // carrer del davant del bloc 330, on l'ortofoto té ombres i cotxes
+  if(nivel===0){g.beginPath();[[-130,74],[-112,78],[-98,90],[-107,97],[-118,92],[-131,86]].forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.closePath();g.fillStyle='#7d7c7c';g.fill()}
   // les dues places asfaltades, per damunt dels carrers que les creuen
   if(nivel<2)for(const z of Z)if(/^Plaça de (Santa Maria|l'Ajuntament)/.test(z.n)){zona(z,'#7d7c7c');if(z.n.endsWith('Maria')){g.lineWidth=3.4;g.strokeStyle='#7d7c7c';g.stroke()}}
   for(const z of Z)if(z.t==='pitch'&&!(z.p[0]>-6250&&z.p[0]<3750&&z.p[1]>-3750&&z.p[1]<2500)){const q=[];for(let i=0;i<z.p.length;i+=2)q.push([z.p[i]/10,z.p[i+1]/10]);
@@ -195,7 +198,7 @@ Mundo.edificios=(D,nomes)=>{ // nomes: refà només el lot amb aquesta clau
       const cortes=[0,1];if(!plano){const da=S(p)-mid,db=S(q)-mid;if(da*db<0)cortes.splice(1,0,da/(da-db))}
       for(let k=0;k<cortes.length-1;k++){const A_=cortes[k],B_=cortes[k+1],pa=[lerp(p[0],q[0],A_),lerp(p[1],q[1],A_)],pb=[lerp(p[0],q[0],B_),lerp(p[1],q[1],B_)],ya=plano?y1+.5:RY(pa),yb=plano?y1+.5:RY(pb),y0=g0-.6;
         const W=(t,y)=>[u(t),y-base,alto,wsd];
-        l.q([pa[0],y0,pa[1]],[pb[0],y0,pb[1]],[pb[0],yb,pb[1]],[pa[0],ya,pa[1]],N,cp,[W(A_,y0),W(B_,y0),W(B_,yb),W(A_,ya)],b.k===1||b.c==='nichos'?TIPO.liso:tp)}
+        l.q([pa[0],y0,pa[1]],[pb[0],y0,pb[1]],[pb[0],yb,pb[1]],[pa[0],ya,pa[1]],N,cp,[W(A_,y0),W(B_,y0),W(B_,yb),W(A_,ya)],b.k===1||b.cega||b.c==='nichos'?TIPO.liso:tp)}
     });
     const tri=(Q,yf,N,c,t,uv)=>{if(Q.length<3)return;const v=Q.map(p=>new T.Vector2(p[0],p[1]));for(const f of T.ShapeUtils.triangulateShape(v,[]))for(const i of f)l.v(Q[i][0],yf(Q[i]),Q[i][1],N,c,uv(Q[i]),t,UV(Q[i]))};
     if(plano)tri(P,()=>y1,[0,1,0],tk===1||tk===2?ct:col.set(b.k===1?'#b08a70':'#b5a08c').clone(),TIPO.llano,p=>[p[0],p[1],0,r]);
@@ -205,7 +208,7 @@ Mundo.edificios=(D,nomes)=>{ // nomes: refà només el lot amb aquesta clau
       for(const sg of[-1,1])tri(corta(O,mid,sg,S),yf,[dn[0]*sg*pend/m,1/m,dn[1]*sg*pend/m],ct,tt,p=>[p[0]*Math.cos(a)+p[1]*Math.sin(a),Math.abs(S(p)-mid)*m,0,r]);
       const cf=ct.clone().multiplyScalar(.7);O.forEach((p,i)=>{const q=O[(i+1)%O.length],len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.05)return;const N=[(q[1]-p[1])/len,0,-(q[0]-p[0])/len],w=[-1,5,0,.5],da=S(p)-mid,db=S(q)-mid,t=da*db<0?[0,da/(da-db),1]:[0,1];
         for(let k=0;k<t.length-1;k++){const x=[lerp(p[0],q[0],t[k]),lerp(p[1],q[1],t[k])],y=[lerp(p[0],q[0],t[k+1]),lerp(p[1],q[1],t[k+1])];l.q([x[0],yf(x)-.2,x[1]],[y[0],yf(y)-.2,y[1]],[y[0],yf(y),y[1]],[x[0],yf(x),x[1]],N,cf,[w,w,w,w],6)}});
-      if(b.k===0&&A>45&&r>.25){const t=(r*7%1-.5)*.5,k=hw*.45*(r2>.5?1:-1),px=cx+dn[0]*k+Math.cos(a)*t*6,pn=cn+dn[1]*k+Math.sin(a)*t*6;if(dentroP(P,px,pn))caja(l,px,pn,Math.cos(a),Math.sin(a),.7,.7,y1,RY([px,pn])+1.1,cp)}
+      if(b.k===0&&!b.cega&&A>45&&r>.25){const t=(r*7%1-.5)*.5,k=hw*.45*(r2>.5?1:-1),px=cx+dn[0]*k+Math.cos(a)*t*6,pn=cn+dn[1]*k+Math.sin(a)*t*6;if(dentroP(P,px,pn))caja(l,px,pn,Math.cos(a),Math.sin(a),.7,.7,y1,RY([px,pn])+1.1,cp)}
     }
     if(angels){ // campanario cuadrado con balaustrada, a la derecha de la fachada de poniente
       const C=[-102.1,94.5],f=[-.3,.954],inn=[.954,.3],w=5.2,tx=C[0]+f[0]*w/2+inn[0]*w/2,tn=C[1]+f[1]*w/2+inn[1]*w/2,h=base+20,c2=new T.Color('#b5a282'),osc=new T.Color('#1d1a17');

@@ -5,10 +5,11 @@
 const claude=window.claude,LOCAL=!(claude&&claude.use);
 if(LOCAL){try{if(/(^#|&)arregla\b/.test(location.hash))localStorage.arregla='1';if(localStorage.arregla!=='1')return}catch{return}}
 // al mòbil: magatzem propi (IndexedDB) amb la mateixa forma que la base de dades de la pàgina privada
+const FETS=window.FETS||{},fet=(k,d)=>d.quan<=(FETS[k]||0); // el que en Claude ja ha passat a la web mana sobre la còpia vella del mòbil
 const local=()=>{const bd=new Promise((s,n)=>{const q=indexedDB.open('casserres-arranja',1);q.onupgradeneeded=()=>{q.result.createObjectStore('d');q.result.createObjectStore('f')};q.onsuccess=()=>s(q.result);q.onerror=()=>n(q.error)}),
   ord=(t,m,f)=>bd.then(d=>new Promise((s,n)=>{const x=d.transaction(t,m),q=f(x.objectStore(t));x.oncomplete=()=>s(q&&q.result);x.onerror=x.onabort=()=>n(x.error)})),PUB={...(window.ARRANJ||{})};let cb=null,cb2=null;
-  const tots=async()=>{const[c,d]=await Promise.all([ord('d','readonly',o=>o.getAllKeys()),ord('d','readonly',o=>o.getAll())]);return Object.fromEntries(c.map((k,i)=>[k,d[i]]))};
-  const avisa=async()=>{try{const t={...PUB,...await tots()};cb({metadata:{fromCache:false},docs:Object.entries(t).filter(([,d])=>d.k!=='anul').map(([id,d])=>({id,data:()=>d}))})}catch(e){cb2(e)}};
+  const tots=async()=>{const[c,d]=await Promise.all([ord('d','readonly',o=>o.getAllKeys()),ord('d','readonly',o=>o.getAll())]);return Object.fromEntries(c.map((k,i)=>[k,d[i]]).filter(([k,d])=>!fet(k,d)))};
+  const avisa=async()=>{try{const t={...PUB,...await tots()};cb({metadata:{fromCache:false},docs:Object.entries(t).map(([id,d])=>({id,data:()=>d}))})}catch(e){cb2(e)}};
   return{tots,fotoDe:id=>ord('f','readonly',o=>o.get(id)),collection:()=>({onSnapshot(f,g){cb=f;cb2=g;avisa()}}),doc:p=>{const k=p.split('/')[1];return{set:d=>ord('d','readwrite',o=>o.put(d,k)),delete:()=>ord('d','readwrite',o=>PUB[k]?o.put({k:'anul',quan:Date.now()},k):o.delete(k))}},
     assets:{async upload(b){const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await ord('f','readwrite',o=>o.put(b,id));navigator.storage?.persist?.().catch(()=>{});return{id}}}}};
 const db=LOCAL?local():await claude.use('db').catch(()=>null);if(!db)return;
@@ -42,10 +43,10 @@ function notes(){for(const[k,e]of vaEtq){if(!A.dades[k]||!A.dades[k].nota){e.el.
 function aplica(noves){const lots=new Map();for(const k of new Set([...Object.keys(A.dades),...Object.keys(noves)]))for(const d of[A.dades[k],noves[k]])if(d&&d.k==='casa'){const b=A.edifici(D,noves[k]||d,!noves[k]);if(b)lots.set(b.lot,b)}
   A.dades=noves;for(const b of lots.values())v.refesCasa(b);v.refesArbres();notes()}
 const temps=setTimeout(()=>{if(!llest){error=true;pinta()}},12000);
-db.collection('arranjaments').onSnapshot(q=>{if(q.metadata&&q.metadata.fromCache)return;clearTimeout(temps);error=false;const noves={};for(const s of q.docs)noves[s.id]={...s.data()};
+db.collection('arranjaments').onSnapshot(q=>{if(q.metadata&&q.metadata.fromCache)return;clearTimeout(temps);error=false;const noves={...(window.ARRANJ||{})};for(const s of q.docs){const d=s.data();if(fet(s.id,d))continue;if(d.k==='anul')delete noves[s.id];else noves[s.id]={...d}}
   if(pendents)return;const canvia=JSON.stringify(ordena(noves))!==JSON.stringify(ordena(A.dades));if(canvia)aplica(noves);if(!llest){llest=true;pinta()}},()=>{error=true;pinta()});
 const ordena=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.keys(o).sort().map(k=>[k,ordena(o[k])])):o;
-function desa(k){pendents++;cues[k]=(cues[k]||Promise.resolve()).then(async()=>{const d=A.dades[k],r=db.doc('arranjaments/'+k);if(d)await r.set(JSON.parse(JSON.stringify({...d,quan:Date.now()})));else await r.delete()}).then(()=>{estat(missatge||'Desat')},()=>{estat('No s\'ha pogut desar. Comprova la connexió i torna-ho a provar.')}).finally(()=>pendents--)}
+function desa(k){pendents++;cues[k]=(cues[k]||Promise.resolve()).then(async()=>{const d=A.dades[k],r=db.doc('arranjaments/'+k);if(d)await r.set(JSON.parse(JSON.stringify({...d,quan:Date.now()})));else if(!LOCAL&&(window.ARRANJ||{})[k])await r.set({k:'anul',quan:Date.now()});else await r.delete()}).then(()=>{estat(missatge||'Desat')},()=>{estat('No s\'ha pogut desar. Comprova la connexió i torna-ho a provar.')}).finally(()=>pendents--)}
 const estat=t=>{const e=full.querySelector('.est');if(e)e.textContent=t};
 const canvis=()=>Object.keys(A.dades).length;
 
@@ -83,13 +84,13 @@ const especie=t=>{const w=t.split(/[^a-z·]+/).flatMap(a=>[a,a.replace(/s$/,''),
 const metres=t=>{const o={};for(const m of t.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:m|metres?|metros?)\b(?:\s*(?:d'|de |d )?\s*(\w+))?/g)){const n=parseFloat(m[1].replace(',','.'));/^(ampl|anch|diam)/.test(m[2]||'')?o.w=n:o.h===undefined?o.h=n:o.w=n}return o};
 function posa(d,e,m){const E=A.ESP[e],vell=d.especie;d.especie=e;if(m.w)d.w=m.w;else if(!d.w)d.w=m.h?m.h*E[4]/E[3]:E[4];if(m.h)d.h=m.h;else if(!d.h||vell!==e)d.h=cl(d.w*E[3]/E[4],E[3]*.6,E[3]*1.4);d.h=+cl(d.h,.3,35).toFixed(1);d.w=+cl(d.w,.3,30).toFixed(1)}
 let missatge='';
-function fes(text){text=text.trim().slice(0,400);if(!text)return;const t=net(text),m=metres(t);let entes=[];
+function fes(text){text=text.trim().slice(0,400);if(!text)return;let t=net(text);const m=metres(t);let entes=[];
   if(sel.k==='nota'){const e=especie(t),pregunta=/\b(vorera|acera|carrer|calle|banc|banco|fanal|farola|mur|muro|tanca|valla)\b/.test(t);if(e&&!pregunta&&!TREU.test(t)){const id='n'+Date.now().toString(36);if(dada()){delete A.dades[sel.id];desa(sel.id)}A.dades[id]={k:'arbre',x:sel.x,n:sel.n,text};posa(A.dades[id],e,m);sel={k:'arbre',id,...A.dades[id]};entes.push(A.ESP[e][0]+' de '+num(A.dades[id].h)+' m')}}
   const d=crea();d.text=text;
   if(sel.k==='arbre'&&!entes.length){const e=especie(t);if(TREU.test(t)&&!e||/^(treu|quita|borra|elimina)/.test(t)){d.tret=true;entes.push('tret')}
     else{if(e){posa(d,e,m);entes.push(A.ESP[e][0]+' de '+num(d.h)+' m')}else if(m.h||m.w){if(m.h)d.h=m.h;if(m.w)d.w=m.w;entes.push('mida canviada')}
       const k=/\bmes (gran|alt|alta)|mas (grande|alto|alta)\b/.test(t)?1.25:/\bmes (petit|petita|baix|baixa)|mas (peque\w*|baj[oa])\b/.test(t)?.8:0;if(k&&!m.h){d.h=+cl(d.h*k,.3,35).toFixed(1);if(!/alt|baix|baj/.test(t))d.w=+cl(d.w*k,.3,30).toFixed(1);if(!entes.length)entes.push('mida canviada')}}}
-  if(sel.k==='casa'&&!sel.b.major){const p=t.match(/\b(\d+|un|una|dos|dues|tres|quatre|cuatro|cinc|cinco|sis|seis)\s+(plant|pis)/);if(p&&!/finestr|ventan|porta|puerta|balco/.test(t)){const n=+p[1]||NUM[p[1]];if(n>0&&n<=8){d.plantes=n;entes.push(n===1?'1 planta':n+' plantes')}}
+  if(sel.k==='casa'&&!sel.b.major){const SF=/\b(sin|sense|cap|no \w+)( \w+)? (ventan|finestr)\w*|\b(cobert|cobertizo|garatge|garaje|magatzem|almacen)\b/g;if(SF.test(t)){d.cega=true;entes.push('sense finestres');t=t.replace(/\b(sin|sense|cap|no \w+)( \w+)? (ventan|finestr)\w*/g,' ')}const p=t.match(/\b(\d+|un|una|dos|dues|tres|quatre|cuatro|cinc|cinco|sis|seis)\s+(plant|pis)/);if(p&&!/finestr|ventan|porta|puerta|balco/.test(t)){const n=+p[1]||NUM[p[1]];if(n>0&&n<=8){d.plantes=n;entes.push(n===1?'1 planta':n+' plantes')}}
     const nom=t.replace(/(finestr|ventan|port|puert|balco|persian|reix|rej|teula|teja|tejad)\w*[^,.;]*/g,' ');
     if(/\b(pedra|piedra)\b/.test(nom)){const no=/\bno\b[^,.]*(pedra|piedra)/.test(nom);d.material=no?'pintura':'pedra';entes.push(no?'sense pedra':'de pedra')}
     const c=nom.split(/[^a-z]+/).find(w=>COL[w]);if(c){d.paret=COL[c];d.material='pintura';entes.push('color '+c)}}
