@@ -10,7 +10,7 @@ let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'h
 const FICH={terreno:['terreno.json',906e3],edificios:['edificios.json',482e3],calles:['calles.json',410e3],zonas:['zonas.json',496e3],near:['near.jpg',192e3],mid:['mid.jpg',1000e3],far:['far.jpg',283e3],pedra1:['pedra1.jpg',220e3],pedra2:['pedra2.jpg',90e3],lloses:['lloses.jpg',200e3],banderes:['banderes.jpg',35e3]},D={},img={};
 let leido=0;const total=Object.values(FICH).reduce((s,f)=>s+f[1],0);
 try{await Promise.all(Object.entries(FICH).map(async([k,[f]])=>{
-  const r=await fetch(f+'?v=8');if(!r.ok)throw Error(f);const tr=[];
+  const r=await fetch(f+'?v=9');if(!r.ok)throw Error(f);const tr=[];
   if(r.body){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;tr.push(value);leido+=value.length;$('pr').value=Math.min(.8,leido/total*.8);$('pt').textContent=`Carregant el poble, ${(leido/1e6).toFixed(1).replace('.',',')} MB`}}else tr.push(await r.arrayBuffer());
   const b=new Blob(tr,{type:f.endsWith('jpg')?'image/jpeg':'application/json'});
   if(f.endsWith('jpg')){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();img[k]=i}else D[k]=JSON.parse(await b.text());
@@ -112,6 +112,7 @@ $('hr').oninput=e=>ponHora(+e.target.value);
 // edificio marcado
 const marca=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x2f6bff,depthTest:false,transparent:true}));marca.visible=false;marca.renderOrder=5;E.add(marca);
 function toca(px,py){ // recorre el rayo hasta el primer edificio
+  if(window.joc&&joc.toca(px,py))return;
   const r=new T.Raycaster();r.setFromCamera(new T.Vector2(px/innerWidth*2-1,1-py/innerHeight*2),cam);const p=r.ray.origin.clone(),d=r.ray.direction;
   for(let t=0;t<6000;){const x=p.x+d.x*t,y=p.y+d.y*t,n=-(p.z+d.z*t),g=Mundo.suelo(x,n);if(y<g)break;const h=y-g;if(h<40){const b=edif(x,n);if(b&&y<b.ytop){const P=[];b.P.forEach((a,i)=>{const c=b.P[(i+1)%b.P.length];for(const y of[b.base,b.y1])P.push(a[0],y,-a[1],c[0],y,-c[1]);P.push(a[0],b.base,-a[1],a[0],b.y1,-a[1])});marca.geometry.dispose();marca.geometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(P,3));marca.geometry.computeBoundingSphere();marca.visible=true;
       const c=calle(b.cx,b.cn,r=>r.n,45),k={industrial:'Nau industrial',church:'Església',religious:'Edifici religiós',farm:'Masia',farm_auxiliary:'Edifici agrícola',cowshed:'Granja',nichos:'Cementiri'}[b.c]||'Edifici';ficha(b.n||(c?`${k}, ${c.r.n}`:k),describe(b));if(innerWidth<900)abre(false);sucio();return}t+=.6}else t+=Math.max(.6,(h-38)*.7)}
@@ -159,7 +160,7 @@ function cuadro(t){const dt=Math.min(.05,(t-ant)/1000);ant=t;
   if(pend){pend=false;dibuja();
     if(dt<.05&&dt>.001){fps+=dt;if(++nf===40){if(fps/nf>.034&&R.getPixelRatio()>1){R.setPixelRatio(Math.max(1,R.getPixelRatio()*.8));R.setSize(innerWidth,innerHeight,false);pend=true}fps=nf=0}}}
   requestAnimationFrame(cuadro)}
-function dibuja(){Mundo.alzinaLod(act.p);bosque.userData.lod(act.p,flojo?260:480);sombras();cielo.position.copy(act.p);cam.updateMatrixWorld();R.render(E,cam);rotulos()}
+function dibuja(){window.joc&&joc.mou();Mundo.alzinaLod(act.p);bosque.userData.lod(act.p,flojo?260:480);sombras();cielo.position.copy(act.p);cam.updateMatrixWorld();R.render(E,cam);rotulos()}
 window.visor={pon,cam,E,T,bosque,aire,pie,ponHora,setModo,o,w,R,LUG,VIS,edif,choca,listo:()=>!anim,salta(){if(anim){anim=null;pon(pose());sombra=true}dibuja()},paso(d){paso(d);pon(pose())},tec};
 ponHora(19);setModo('aire');o.d*=innerWidth<innerHeight?1.15:1;pon(pose());tam();lista();
 await fase('Fet',1);dibuja();$('carga').hidden=true;
