@@ -10,7 +10,7 @@ let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'h
 const FICH={terreno:['terreno.json',906e3],edificios:['edificios.json',482e3],calles:['calles.json',410e3],zonas:['zonas.json',496e3],near:['orto2.jpg',1185e3],orto:['orto1.jpg',1865e3],mid:['mid.jpg',1000e3],far:['far.jpg',283e3],pedra1:['pedra1.jpg',220e3],pedra2:['pedra2.jpg',90e3],lloses:['lloses.jpg',200e3],banderes:['banderes.jpg',35e3]},D={},img={};
 let leido=0;const total=Object.values(FICH).reduce((s,f)=>s+f[1],0);
 try{await Promise.all(Object.entries(FICH).map(async([k,[f]])=>{
-  const r=await fetch(f+'?v=27');if(!r.ok)throw Error(f);const tr=[];
+  const r=await fetch(f+'?v=28');if(!r.ok)throw Error(f);const tr=[];
   if(r.body){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;tr.push(value);leido+=value.length;$('pr').value=Math.min(.8,leido/total*.8);$('pt').textContent=`Carregant el poble, ${(leido/1e6).toFixed(1).replace('.',',')} MB`}}else tr.push(await r.arrayBuffer());
   const b=new Blob(tr,{type:f.endsWith('jpg')?'image/jpeg':'application/json'});
   if(f.endsWith('jpg')){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();img[k]=i}else D[k]=JSON.parse(await b.text());
@@ -25,7 +25,7 @@ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpd
 Mundo.prepara(D.terreno);Mundo.orto=img.orto;Mundo.orto2=img.near;Mundo.pxOrto=flojo?3072:4096;
 await fase('Pintant el terreny i els carrers',.84);const terra=Mundo.terreno(D,img,cap);E.add(terra);
 await fase('Aixecant els edificis',.9);Mundo.carrer.prepara(D);Mundo.arranja.edificis(D);const cases3d=Mundo.edificios(D);E.add(cases3d);E.add(Mundo.carrer.malla(img,cap),Mundo.parc.malla(img,cap,terra.children[0].material,D.terreno.levels[0].half));
-await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina(flojo),Mundo.vegetacio(D,flojo),Mundo.vegetacio(D,flojo,[...Mundo.ROT.plantes,...Mundo.carrer.plantes]),Mundo.voreres(cap));
+await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina(flojo),Mundo.vegetacio(D,flojo),Mundo.vegetacio(D,flojo,[...Mundo.ROT.plantes,...Mundo.carrer.plantes]),Mundo.voreres(cap),Mundo.pont.malla());
 let arr3d=Mundo.arranja.arbres(D,flojo,bosque);E.add(arr3d);
 E.fog=new T.FogExp2(0xffffff,2.9e-5);
 const sol=new T.DirectionalLight(0xffffff,3),cieloL=new T.HemisphereLight(0xffffff,0x8a7a60,1);sol.castShadow=true;sol.shadow.mapSize.setScalar(flojo?2048:4096);sol.shadow.normalBias=.35;sol.shadow.bias=-.0004;E.add(sol,sol.target,cieloL);
@@ -61,13 +61,13 @@ function ponHora(h){hora=h;const la=42.013*Math.PI/180,de=23.38*Math.PI/180,H=(h
 const CEL=30,ind=new Map(),cel=(x,n)=>Math.floor(x/CEL)*100003+Math.floor(n/CEL);
 for(const b of D.edificios)for(let i=Math.floor(b.x0/CEL);i<=Math.floor(b.x1/CEL);i++)for(let j=Math.floor(b.n0/CEL);j<=Math.floor(b.n1/CEL);j++){const k=i*100003+j;(ind.get(k)||ind.set(k,[]).get(k)).push(b)}
 const edif=(x,n)=>(ind.get(cel(x,n))||[]).find(b=>x>=b.x0&&x<=b.x1&&n>=b.n0&&n<=b.n1&&Mundo.dentroP(b.P,x,n));
-const RAD=[[.35,0],[-.35,0],[0,.35],[0,-.35]],choca=(x,n)=>Mundo.parc.mur(x,n)||RAD.some(o=>edif(x+o[0],n+o[1]));
+const RAD=[[.35,0],[-.35,0],[0,.35],[0,-.35]],choca=(x,n)=>Mundo.parc.mur(x,n)||modo==='pie'&&Mundo.pont.pila(x,n,w.y)||RAD.some(o=>edif(x+o[0],n+o[1]));
 const seg=[];for(const r of D.calles)if(r.c[0]!=='~')for(let i=0;i<r.p.length-2;i+=2)seg.push([r.p[i]/10,r.p[i+1]/10,r.p[i+2]/10,r.p[i+3]/10,r]);
 function calle(x,n,f,mx){let m=mx,o=null;for(const s of seg){if(Math.min(s[0],s[2])-m>x||Math.max(s[0],s[2])+m<x||Math.min(s[1],s[3])-m>n||Math.max(s[1],s[3])+m<n||!f(s[4]))continue;const a=s[2]-s[0],b=s[3]-s[1],t=clamp(((x-s[0])*a+(n-s[1])*b)/(a*a+b*b||1),0,1),X=s[0]+a*t,N=s[1]+b*t,d=Math.hypot(x-X,n-N);if(d<m){m=d;o={x:X,n:N,d,r:s[4],az:Math.atan2(a,b)}}}return o}
 
 // ---------- lugares ----------
 // [nombre, este, norte, qué es, distancia, rumbo de la cámara en grados]
-const LUG=[['Mare de Déu dels Àngels',-99,99,'Església parroquial',130,75],['Plaça de Santa Maria',-150,62,'Plaça',150,20],["Plaça de l'Ajuntament",-198,140,'Plaça',75,-40,"Avui es diu plaça de l'U d'Octubre de 2017."],['Plaça de la Creu',-125,135.7,'Plaça',60,10,"La creu és de ferro, sobre un pilar de pedra. Al peu hi ha inscripcions: Missió 1965, Salitons 1773, Casserres i Restaurada 1971."],["Ermita de l'Antiguitat",53,281,'Ermita',130,330],['Cementiri',76,300,'Cementiri',200,350],['Parc dels Avets',-172,287,'Parc',90,165],['Escola Princesa Làscaris',-90,-77,'Escola',200,20],['Pavelló municipal',-95,-140,'Pavelló',200,20],['Camp de futbol',-942,-5,'Camp de futbol',300,60],['Les Tres Creus',-150,435,'Indret',220,340],['Sant Pau de Casserres',-68,1626,'Església romànica, segle XII',150,330],['Alzina dels Colls',-738,-881,'Arbre monumental',75,-68,"Alzina de 16,5 m d'alçada, amb una capçada de 28,6 m de diàmetre i 3,80 m de volt de canó."],['El Guixaró',3577,-1813,'Colònia tèxtil',650,30],['Gironella',3233,2306,'Poble veí',1100,20]];
+const LUG=[['Mare de Déu dels Àngels',-99,99,'Església parroquial',130,75],['Plaça de Santa Maria',-150,62,'Plaça',150,20],["Plaça de l'Ajuntament",-198,140,'Plaça',75,-40,"Avui es diu plaça de l'U d'Octubre de 2017."],['Plaça de la Creu',-125,135.7,'Plaça',60,10,"La creu és de ferro, sobre un pilar de pedra. Al peu hi ha inscripcions: Missió 1965, Salitons 1773, Casserres i Restaurada 1971."],["Ermita de l'Antiguitat",53,281,'Ermita',130,330],['Cementiri',76,300,'Cementiri',200,350],['Parc dels Avets',-172,287,'Parc',90,165],['Escola Princesa Làscaris',-90,-77,'Escola',200,20],['Pavelló municipal',-95,-140,'Pavelló',200,20],['Camp de futbol',-942,-5,'Camp de futbol',300,60],['Les Tres Creus',-150,435,'Indret',220,340],['Sant Pau de Casserres',-68,1626,'Església romànica, segle XII',150,330],["Pont d'accés",101,1018,'Pont de la carretera',330,-20,"Uns 380 metres de llarg i nou pilars, a més de 45 metres d'alçada sobre la vall."],['Alzina dels Colls',-738,-881,'Arbre monumental',75,-68,"Alzina de 16,5 m d'alçada, amb una capçada de 28,6 m de diàmetre i 3,80 m de volt de canó."],['El Guixaró',3577,-1813,'Colònia tèxtil',650,30],['Gironella',3233,2306,'Poble veí',1100,20]];
 for(const l of LUG){const b=D.edificios.find(b=>b.n&&(b.n===l[0]||l[0].includes('Antiguitat')&&b.n.includes('Antiguitat')));if(b){l[1]=b.torre?b.torre[0]:b.cx;l[2]=b.torre?b.torre[1]:b.cn;l.b=b}}
 const VIS=[['Tot el poble','Vista general des del sud',()=>aire(-60,20,900,8,62)],['El poble i els Pirineus','Amb el relleu real al fons',()=>aire(-120,330,1050,-12,80)],['Nucli antic','Els carrers més antics, des de l\'aire',()=>aire(-110,140,260,-30,58)],['Passeig pel Carrer Major','A peu, amb les façanes fetes a partir de fotos',()=>pie(-181.6,187.6,-.36)],["Passeig per la Plaça de l'Ajuntament",'A peu, segons fotos de la plaça',()=>pie(-206.5,127.5,.45)],['Passeig per la Plaça de la Creu','A peu, segons fotos de la plaça',()=>pie(-125.8,125,-.03)],['Entrada al Parc dels Avets','A peu, segons una foto del parc',()=>pie(-180.4,309.2,2.845)],['Camí de l\'Alzina dels Colls','A peu, des del lloc d\'una foto',()=>pie(-705.5,-895.3,-1.13)],['Passeig per la Plaça de Santa Maria','A peu, segons fotos de la plaça',()=>pie(-151.3,58.3,.55)]];
 const etq=[...LUG.map(l=>({t:l[0],p:V(l[1],(l.b?l.b.ytop:Mundo.suelo(l[1],l[2])+(l[6]?17:6))+1,-l[2]),max:l[4]>600?9000:3200,min:0}))];
@@ -94,7 +94,7 @@ const o={x:-60,n:20,d:900,az:.14,po:1.08},w={x:0,y:0,n:0,yaw:0,pit:0}; // az: ru
 const poseAire=()=>{const s=Math.sin(o.po),y=Mundo.suelo(o.x,o.n)+3,p=V(o.x-Math.sin(o.az)*s*o.d,y+Math.cos(o.po)*o.d,-(o.n-Math.cos(o.az)*s*o.d));p.y=Math.max(p.y,Mundo.suelo(p.x,-p.z)+4);const h=Math.hypot(o.x-p.x,-o.n-p.z);return{p,yaw:o.az,pit:Math.atan2(y-p.y,h),f:45}};
 const posePie=()=>({p:V(w.x,w.y,-w.n),yaw:w.yaw,pit:w.pit,f:innerWidth<innerHeight?72:64});
 const pose=()=>modo==='aire'?poseAire():posePie();let act=null;
-function pon(p){act=p;cam.position.copy(p.p);cam.rotation.set(p.pit,-p.yaw,0);cam.fov=p.f*(modo==='aire'&&innerWidth<innerHeight?1.25:1);const al=p.p.y-Mundo.suelo(p.p.x,-p.p.z);cam.near=clamp(al*.05,.15,20);cam.updateProjectionMatrix()}
+function pon(p){act=p;cam.position.copy(p.p);cam.rotation.set(p.pit,-p.yaw,0);cam.fov=p.f*(modo==='aire'&&innerWidth<innerHeight?1.25:1);const al=Math.min(p.p.y-Mundo.suelo(p.p.x,-p.p.z),Mundo.pont.dins(p.p.x,-p.p.z,40)?4:1e9);cam.near=clamp(al*.05,.15,20);cam.updateProjectionMatrix()}
 const calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function viaja(){const a=act;if(!a||calma){pon(pose());sombra=true;return sucio()}const b=pose(),D=a.p.distanceTo(b.p);let dy=(b.yaw-a.yaw)%(2*Math.PI);if(dy>Math.PI)dy-=2*Math.PI;if(dy<-Math.PI)dy+=2*Math.PI;anim={a,b,dy,t:0,T:clamp(.7+Math.log10(1+D)*.55,.7,2.8),alto:D>400?Math.min(D*.12,300):0};sucio()}
 function setModo(m){modo=m;for(const[i,k]of[['maire','aire'],['mpie','pie'],['mdron','dron']])$(i).setAttribute('aria-pressed',m===k);document.body.classList.toggle('pie',m!=='aire');$('stick').hidden=!(tactil&&m!=='aire');
@@ -103,7 +103,7 @@ function setModo(m){modo=m;for(const[i,k]of[['maire','aire'],['mpie','pie'],['md
 function aire(x,n,d,az,po){Object.assign(o,{x,n,d:d*(innerWidth<innerHeight?1.15:1),az:az*Math.PI/180,po:po*Math.PI/180});if(modo!=='aire')setModo('aire');viaja()}
 function pie(x,n,yaw){const c=calle(x,n,r=>!/motorway/.test(r.c),600);if(c){x=c.x;n=c.n}
   for(let r=0;choca(x,n)&&r<40;r+=.5){const a=r*2.4;if(!choca(x+Math.cos(a)*r,n+Math.sin(a)*r)){x+=Math.cos(a)*r;n+=Math.sin(a)*r;break}}
-  if(yaw===undefined&&c)yaw=c.az;w.x=x;w.n=n;w.y=Mundo.suelo(x,n)+1.65;w.yaw=yaw||0;w.pit=.04;setModo('pie');marca.visible=false;$('info').hidden=true;viaja()}
+  if(yaw===undefined&&c)yaw=c.az;w.x=x;w.n=n;w.y=Mundo.pont.peu(x,n,1e9)+1.65;w.yaw=yaw||0;w.pit=.04;setModo('pie');marca.visible=false;$('info').hidden=true;viaja()}
 $('maire').onclick=()=>{if(modo!=='aire'){const f=modo==='dron'?120:0;Object.assign(o,{x:w.x+Math.sin(w.yaw)*f,n:w.n+Math.cos(w.yaw)*f,d:260,az:w.yaw,po:1.02});setModo('aire');viaja()}};
 $('mpie').onclick=()=>{if(modo==='aire')pie(o.x,o.n);else if(modo==='dron')pie(w.x,w.n,w.yaw)};
 $('mdron').onclick=()=>{if(modo==='dron')return;if(modo==='aire'){const p=act.p;Object.assign(w,{x:p.x,y:p.y,n:-p.z,yaw:act.yaw,pit:act.pit})}else{w.y+=25;w.pit=-.25}setModo('dron');viaja()};
@@ -140,7 +140,7 @@ function paso(dt){let f=(tec.KeyW||tec.ArrowUp?1:0)-(tec.KeyS||tec.ArrowDown?1:0
   w.yaw+=g*dt*1.6;const s=Math.sin(w.yaw),c=Math.cos(w.yaw);
   if(modo==='dron'){const k=dt*(ra?90:30),h=Math.cos(w.pit);w.x=clamp(w.x+(s*f*h+c*l)*k,-8000,8000);w.n=clamp(w.n+(c*f*h-s*l)*k,-8000,8000);w.y=Math.max(Mundo.suelo(w.x,w.n)+2,Math.min(3000,w.y+(Math.sin(w.pit)*f+v)*k));return true}
   const k=dt*(ra?13:5.5),dx=(s*f+c*l)*k,dn=(c*f-s*l)*k,N=Math.max(1,Math.ceil(Math.hypot(dx,dn)/.25)),ya=choca(w.x,w.n);for(let i=0;i<N;i++){if(ya||!choca(w.x+dx/N,w.n))w.x=clamp(w.x+dx/N,-8000,8000);if(ya||!choca(w.x,w.n+dn/N))w.n=clamp(w.n+dn/N,-8000,8000)}
-  const y=Mundo.suelo(w.x,w.n)+1.65;w.y=lerp(w.y,y,Math.min(1,dt*10));return true}
+  Mundo.pont.limita(w);const y=Mundo.pont.peu(w.x,w.n,w.y)+1.65;w.y=lerp(w.y,y,Math.min(1,dt*10));return true}
 
 // ---------- dibujo ----------
 function tam(){const W=innerWidth,H=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,flojo?1.6:2));R.setSize(W,H,false);cam.aspect=W/H;if(act)pon(anim?act:pose());sucio()}addEventListener('resize',tam);

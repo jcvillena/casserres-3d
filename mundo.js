@@ -70,7 +70,7 @@ function pinta(img,imgHalf,half,px,D,nivel){
   }
   if(nivel===2){for(const r of R)if(/motorway|secondary|tertiary/.test(r.c))linea(r,min*1.3,'#a7a39a');return c}
   // a prop, els camins i les carreteres de fora ja es veuen a l'ortofoto; només es repinten els carrers del poble, sense cotxes ni ombres
-  if(nivel===1)return c;
+  if(nivel===1){Mundo.pont.terra(g,c,half,px);return c}
   for(const a of (window.VORERES||{a:[]}).a){g.beginPath();cam(a,1);g.fillStyle='#737273';g.fill()}
   for(const r of R)if(/residential|living|pedestrian/.test(r.c))linea(r,ANCHO[r.c],r.c==='residential'?'#7c7b7c':'#a59a8b');
   for(const r of R)if(/motorway|secondary|tertiary/.test(r.c)){linea(r,ANCHO[r.c],'#68686c')}
@@ -256,7 +256,7 @@ Mundo.ALZINA={x:-738,n:-881,alto:16.5,copa:28.6};
 Mundo.arboles=frac=>{
   const q=Mundo.arbolesXY,m=(q.length/2*frac)|0,celdas=new Map(),mat=new T.MeshLambertMaterial({vertexColors:true,map:texFulles(),alphaTest:.42,side:T.DoubleSide}),GEO=[[geoArbol(false,true),geoArbol(true,true)],[geoArbol(false,false),geoArbol(true,false)]];
   const reals=window.ARBRES||[],[ox0,on0,ox1,on1]=Mundo.ORTO;
-  for(let i=0;i<m;i++){const x=q[2*i]/10,n=q[2*i+1]/10;if(Mundo.parc.dins(x,n)||reals.length&&x>ox0+2&&x<ox1-2&&n>on0+2&&n<on1-2)continue;const e=hash(i*3.3)<.7?0:1,k=Math.floor(x/375)+','+Math.floor(n/375)+','+e;(celdas.get(k)||celdas.set(k,[]).get(k)).push(x,n,i)}
+  for(let i=0;i<m;i++){const x=q[2*i]/10,n=q[2*i+1]/10;if(Mundo.parc.dins(x,n)||Mundo.pont.dins(x,n,8.5)||reals.length&&x>ox0+2&&x<ox1-2&&n>on0+2&&n<on1-2)continue;const e=hash(i*3.3)<.7?0:1,k=Math.floor(x/375)+','+Math.floor(n/375)+','+e;(celdas.get(k)||celdas.set(k,[]).get(k)).push(x,n,i)}
   const g=new T.Group(),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),c=new T.Color();
   for(const[k,a]of celdas){const e=+k.split(',')[2],I=new T.InstancedMesh(GEO[e][0],mat,a.length/3);
     for(let i=0;i<a.length/3;i++){const[x,n,id]=[a[3*i],a[3*i+1],a[3*i+2]],s=.75+hash(id)*.65;E.set(0,hash(id+.5)*6.28,0);M.compose(new T.Vector3(x,Mundo.suelo(x,n)-.2,-n),Q.setFromEuler(E),new T.Vector3(s*1.05,s*(.9+.35*hash(id+.2)),s*1.05));I.setMatrixAt(i,M);
