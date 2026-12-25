@@ -22,7 +22,7 @@ document.head.append(el('style',{textContent:`
 #full{left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(520px,calc(100vw - 24px));max-height:64vh;overflow:auto;padding:12px 14px 14px;z-index:4;display:grid;gap:10px}
 #full h2{font-size:22px;padding-right:44px;min-height:32px}#full[hidden]{display:none}body.edita #ayuda{display:none}body.edita.fitxa #stick{display:none}#seg{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(116px + env(safe-area-inset-top));box-shadow:0 2px 14px #0a143a40}#seg[aria-pressed=true]{background:var(--cob);color:var(--on)}#full p{margin:0;font-size:16px}#full .est{color:var(--mute)}
 #full form{display:flex;gap:8px}#full input[type=text]{flex:1;height:46px;font-size:17px;border:2px solid var(--cob);border-radius:6px;background:var(--bg);padding:0 12px;-webkit-user-select:text;user-select:text}
-#full .pri{background:var(--cob);color:var(--on)}#full .fila{display:flex;flex-wrap:wrap;gap:8px}#full .fila button,#full .fila label.b{background:var(--soft)}
+#full .pri{background:var(--cob);color:var(--on)}#full .fila{display:flex;flex-wrap:wrap;gap:8px}#full .fila button,#full .fila label.b{background:var(--soft)}#full .fila button.pri{background:var(--cob);color:var(--on)}
 #full label.b{min-height:44px;border-radius:6px;padding:0 14px;display:inline-flex;align-items:center;font-weight:500;cursor:pointer}#full label.b:focus-within{outline:3px solid var(--cob);outline-offset:2px}
 #full label.b input{position:absolute;opacity:0;width:1px;height:1px}
 #full .mida{display:grid;grid-template-columns:72px 1fr 58px;align-items:center;gap:8px;font-variant-numeric:tabular-nums}#full .mida input{height:36px;margin:0;accent-color:var(--cob)}
