@@ -19,14 +19,14 @@ const el=(t,o={},...f)=>{const e=Object.assign(document.createElement(t),o);e.ap
 document.head.append(el('style',{textContent:`
 #edi{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));box-shadow:0 2px 14px #0a143a40}
 #edi[aria-pressed=true]{background:var(--cob);color:var(--on)}
-#full{left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(520px,calc(100vw - 24px));max-height:56vh;overflow:auto;padding:12px 14px 14px;z-index:4;display:grid;gap:10px}
+#full{left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(520px,calc(100vw - 24px));max-height:64vh;overflow:auto;padding:12px 14px 14px;z-index:4;display:grid;gap:10px}
 #full h2{font-size:22px;padding-right:44px;min-height:32px}#full[hidden]{display:none}body.edita #ayuda{display:none}body.edita.fitxa #stick{display:none}#seg{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(116px + env(safe-area-inset-top));box-shadow:0 2px 14px #0a143a40}#seg[aria-pressed=true]{background:var(--cob);color:var(--on)}#full p{margin:0;font-size:16px}#full .est{color:var(--mute)}
 #full form{display:flex;gap:8px}#full input[type=text]{flex:1;height:46px;font-size:17px;border:2px solid var(--cob);border-radius:6px;background:var(--bg);padding:0 12px;-webkit-user-select:text;user-select:text}
 #full .pri{background:var(--cob);color:var(--on)}#full .fila{display:flex;flex-wrap:wrap;gap:8px}#full .fila button,#full .fila label.b{background:var(--soft)}
 #full label.b{min-height:44px;border-radius:6px;padding:0 14px;display:inline-flex;align-items:center;font-weight:500;cursor:pointer}#full label.b:focus-within{outline:3px solid var(--cob);outline-offset:2px}
 #full label.b input{position:absolute;opacity:0;width:1px;height:1px}
 #full .mida{display:grid;grid-template-columns:72px 1fr 58px;align-items:center;gap:8px;font-variant-numeric:tabular-nums}#full .mida input{height:36px;margin:0;accent-color:var(--cob)}
-#full .fotos{display:flex;gap:6px;overflow-x:auto}#full .fotos img{height:64px;border-radius:4px;display:block}
+#full figure{margin:0}#full figcaption{font-size:14px;color:var(--mute);margin-top:3px}#full .baer{display:block;width:100%;padding:0;height:auto;min-height:0;background:none}#full .aer{display:block;width:100%;height:132px;border-radius:6px}#full .aer.gran{height:min(300px,38vh)}#full .fotos{display:flex;gap:6px;overflow-x:auto}#full .fotos img{height:64px;border-radius:4px;display:block}
 body.edita.pie #stick{bottom:calc(58vh + 12px)}
 #avis{left:50%;transform:translateX(-50%);top:calc(172px + env(safe-area-inset-top));padding:9px 16px;font-size:16px;width:max-content;max-width:calc(100vw - 32px);text-align:center;pointer-events:none;z-index:4}`}));
 const bot=el('button',{id:'edi',type:'button',textContent:'Arregla'}),full=el('section',{id:'full',className:'p',hidden:true}),avis=el('div',{id:'avis',className:'p',hidden:true});bot.setAttribute('aria-pressed','false');full.setAttribute('aria-label','Arregla el poble');avis.setAttribute('role','status');document.body.append(bot,full,avis);
@@ -68,7 +68,9 @@ function toca(px,py){if(!llest)return;const r=raig(px,py);
   else if(m===t(r.ar))sel={k:'arbre',...r.ar.a,de:r.ar.a.k?r.ar.a.de:r.ar.a.id};
   else if(m===t(r.casa))sel={k:'casa',id:'c'+r.casa.b.id,b:r.casa.b};
   else{const x=+r.terra.x.toFixed(1),n=+r.terra.n.toFixed(1),a=Object.entries(A.dades).find(([,d])=>d.k==='nota'&&Math.hypot(d.x-x,d.n-n)<2.5);sel=a?{k:'nota',id:a[0],x:a[1].x,n:a[1].n}:{k:'nota',id:'p'+Date.now().toString(36),x,n}}
-  document.getElementById('info').hidden=true;pinta()}
+  document.getElementById('info').hidden=true;pinta();puja()}
+// des de l'aire, corre la vista perquè el panell no tapi el que s'ha tocat
+function puja(){if(!sel||v.modo!=='aire'||innerWidth>900)return;const y=1-(full.getBoundingClientRect().top*.62)/innerHeight*2,d=dada()||sel,x=sel.k==='casa'?sel.b.cx:d.x,n=sel.k==='casa'?sel.b.cn:d.n,q=new T.Vector3();for(let i=0;i<14;i++){v.cam.updateMatrixWorld();q.set(x,Mundo.suelo(x,n)+(d.h||0)/2,-n).project(v.cam);const e=y-q.y;if(Math.abs(e)<.02)break;const k=e*v.o.d*.4;v.o.x-=Math.sin(v.o.az)*k;v.o.n-=Math.cos(v.o.az)*k;v.posa()}}
 // crea la fitxa del que hi ha seleccionat, si encara no en té
 function crea(){let d=dada();if(d)return d;
   d=sel.k==='arbre'?{k:'arbre',de:sel.de,x:sel.x,n:sel.n,h:+sel.h.toFixed(1),w:+sel.w.toFixed(1),especie:sel.especie}:sel.k==='casa'?{k:'casa',casa:sel.b.id,cx:+sel.b.cx.toFixed(1),cn:+sel.b.cn.toFixed(1)}:{k:'nota',x:sel.x,n:sel.n};
@@ -99,6 +101,17 @@ function refes(){if(!sel)return;if(sel.k==='casa'){const b=A.edifici(D,dada()||{
 const redueix=async f=>{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),e=Math.min(1,2400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*e);c.height=Math.round(b.height*e);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();return new Promise((s,n)=>c.toBlob(x=>x?s(x):n(Error('foto')),'image/jpeg',.86))};
 async function foto(f){if(!f||!sel)return;const s=sel;estat('Pujant la foto…');try{const a=await assets.upload(await redueix(f));const abans=sel;sel=s;const d=crea();d.foto=[...(d.foto||[]),a.id];if(on)d.punts={...(d.punts||{}),[a.id]:[+on.x.toFixed(1),+on.n.toFixed(1),rumb==null?null:Math.round(rumb),Math.round(on.e)]};d.pendent=true;desa(s.id);if(s.k==='arbre')v.refesArbres();sel=abans;if(sel===s){missatge=LOCAL?'Foto desada en aquest mòbil. Quan acabis, prem «Envia els canvis».':'Foto desada. En Claude la mirarà i ho passarà al 3D.';pinta()}else diu('Foto desada.')}catch(e){estat('No s\'ha pogut pujar la foto. Torna-ho a provar.')}}
 
+// ---------- la foto aèria del lloc, girada com la vista ----------
+let gran=false,aeria=null;
+function pintaAeria(){const c=aeria;if(!c||!sel||!c.isConnected)return;const k=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W)return;c.width=W*k;c.height=H*k;const g=c.getContext('2d'),d=dada()||sel,casa=sel.k==='casa',b=sel.b,x=casa?(b.x0+b.x1)/2:d.x,n=casa?(b.n0+b.n1)/2:d.n;
+  const mida=casa?Math.max(b.x1-b.x0,b.n1-b.n0)*1.9:Math.max(16,(d.w||3)*3.2),m=Math.max(mida,gran?46:20),e=Math.min(H/m,W/m)*k,r=v.rumb;
+  g.fillStyle='#8a9078';g.fillRect(0,0,c.width,c.height);g.translate(c.width/2,c.height/2);g.rotate(-r);g.scale(e,e);g.translate(-x,n);g.imageSmoothingQuality='high'; // ara 1 unitat = 1 metre, amb el nord cap a -y
+  if(Mundo.orto2)g.drawImage(Mundo.orto2,-2250,-2250,4500,4500);const[x0,n0,x1,n1]=Mundo.ORTO;if(Mundo.orto)g.drawImage(Mundo.orto,x0,-n1,x1-x0,n1-n0);
+  g.beginPath();if(casa)b.P.forEach((p,i)=>i?g.lineTo(p[0],-p[1]):g.moveTo(p[0],-p[1]));else g.arc(x,-n,Math.max(.6,(d.w||1.2)/2),0,7);g.closePath();g.lineWidth=5*k/e;g.strokeStyle='#fff';g.stroke();g.lineWidth=2.5*k/e;g.strokeStyle='#1f6bff';g.stroke();
+  g.setTransform(k,0,0,k,0,0);g.translate(W-24,24);g.rotate(-r);g.fillStyle='#fff';g.beginPath();g.arc(0,0,15,0,7);g.fill();g.fillStyle='#d8352a';g.beginPath();g.moveTo(0,-12);g.lineTo(5,2);g.lineTo(-5,2);g.fill();g.fillStyle='#16224f';g.font='700 9px system-ui';g.textAlign='center';g.fillText('N',0,11);
+  g.setTransform(k,0,0,k,0,0);const M=[1,2,5,10,20].findLast(q=>q*e/k<W*.3)||1,L=M*e/k;g.fillStyle='#fff';g.strokeStyle='#16224f';g.lineWidth=3;g.font='700 13px system-ui';g.textAlign='left';g.strokeText(M+' m',10,H-16);g.fillText(M+' m',10,H-16);g.fillRect(9,H-12,L+2,5);g.fillStyle='#16224f';g.fillRect(10,H-11,L,3)}
+const fotoAeria=()=>{const c=aeria=el('canvas',{className:'aer'+(gran?' gran':'')});c.setAttribute('role','img');c.setAttribute('aria-label','Foto aèria del lloc');const b=el('button',{type:'button',className:'baer',onclick:()=>{gran=!gran;c.classList.toggle('gran',gran);b.setAttribute('aria-label',gran?'Fes petita la foto aèria':'Amplia la foto aèria');pintaAeria()}},c);b.setAttribute('aria-label',gran?'Fes petita la foto aèria':'Amplia la foto aèria');return el('figure',{},b,el('figcaption',{textContent:'Foto aèria de l\'ICGC, 2020-2024. Toca-la per veure-la més gran.'}))};
+addEventListener('resize',()=>pintaAeria());
 // ---------- panell ----------
 const boto=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
 function pinta(){bot.setAttribute('aria-pressed',ed.actiu);document.body.classList.toggle('edita',ed.actiu);document.body.classList.toggle('fitxa',ed.actiu&&!!sel);if(seg)seg.hidden=!ed.actiu;document.getElementById('bar').hidden=ed.actiu&&!!sel;full.hidden=!ed.actiu||mou;if(mou)diu('Toca el lloc on ha d\'anar.',9000);marca();if(!ed.actiu)return;
@@ -110,15 +123,16 @@ function pinta(){bot.setAttribute('aria-pressed',ed.actiu);document.body.classLi
   const inp=el('input',{type:'text',maxLength:400,enterKeyHint:'done',autocomplete:'off',placeholder:{arbre:'una figuera de 4 metres',casa:'3 plantes, de pedra',nota:'un pi, o la vorera és més ampla'}[sel.k]});inp.setAttribute('aria-label','Què hi ha de veritat');
   f.push(el('form',{onsubmit:e=>{e.preventDefault();inp.blur();fes(inp.value)}},inp,el('button',{type:'submit',textContent:'Fes-ho',className:'pri'})));
   f.push(el('p',{className:'est',textContent:missatge||(d&&d.nota?'Apuntat: '+d.nota:'')}));
+  f.push(fotoAeria());
   if(sel.k==='arbre')for(const[k,t,a,b]of[['h','Alçada',.5,25],['w','Amplada',.4,20]]){const o=el('span',{textContent:num(q[k])+' m'}),r=el('input',{type:'range',min:0,max:100,step:1,value:100*Math.sqrt((q[k]-a)/(b-a))||0});r.setAttribute('aria-label',t);const val=()=>+(a+(b-a)*(r.value/100)**2).toFixed(1);
-    r.oninput=()=>{o.textContent=num(val())+' m'};r.onchange=()=>{missatge='';const nou=!dada();crea()[k]=val();desa(sel.id);v.refesArbres();marca();if(nou)pinta()};f.push(el('div',{className:'mida'},el('span',{textContent:t}),r,o))}
+    r.oninput=()=>{o.textContent=num(val())+' m';if(dada()){dada()[k]=val();pintaAeria()}};r.onchange=()=>{missatge='';const nou=!dada();crea()[k]=val();desa(sel.id);v.refesArbres();marca();if(nou)pinta()};f.push(el('div',{className:'mida'},el('span',{textContent:t}),r,o))}
   const b=el('div',{className:'fila'});
   if(assets)b.append(el('label',{className:'b'},'Foto',el('input',{type:'file',accept:'image/*',onchange:e=>foto(e.target.files[0]),...(LOCAL?{capture:'environment'}:{})})));
   if(sel.k==='arbre')b.append(boto('Mou-lo',()=>{mou=true;pinta()}),boto('Treu-lo',()=>{const s=sel;if(!s.de){delete A.dades[s.id]}else crea().tret=true;desa(s.id);v.refesArbres();notes();sel=null;missatge='Arbre tret.';pinta()}));
   if(d)b.append(boto('Desfés',()=>{const s=sel;delete A.dades[s.id];desa(s.id);refes();sel=null;missatge='Desfet: torna a ser com abans.';pinta()}));
   if(b.childNodes.length)f.push(b);
   if(d&&d.foto&&d.foto.length)f.push(el('div',{className:'fotos'},...d.foto.map(i=>{const m=el('img',{alt:'Foto desada'});if(LOCAL)db.fotoDe(i).then(b=>{if(b){m.src=URL.createObjectURL(b);m.onload=()=>URL.revokeObjectURL(m.src)}}).catch(()=>{});else m.src='/_blob/'+encodeURIComponent(i);return m})));
-  f.push(tanca());full.replaceChildren(...f)}
+  f.push(tanca());full.replaceChildren(...f);pintaAeria()}
 const tanca=()=>{const x=el('button',{type:'button',className:'x',textContent:'×',onclick:()=>{if(sel){sel=null;missatge=''}else ed.actiu=false;pinta()}});x.setAttribute('aria-label',sel?'Tanca la fitxa':'Deixa d\'arreglar');return x};
 // ---------- seguir el mòbil amb el GPS i la brúixola (només a la web: dins de Claude no hi ha GPS) ----------
 let on=null,rumb=null,desv=0,fixat=false,vigia=null,seg=null,punt=null,arros=0,ix=null,iN=null,ir=null;const rad=Math.PI/180;
