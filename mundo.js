@@ -220,25 +220,50 @@ function dentroP(P,x,n){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if
 Mundo.dentroP=dentroP;
 
 // ---------- árboles ----------
-function geoArbol(fino,pino){
-  const P=[],N=[],C=[],add=(g,c,ox,oy,oz)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const k=c*(.75+.35*clamp((p.getY(i)+oy)/9,0,1));P.push(p.getX(i)+ox,p.getY(i)+oy,p.getZ(i)+oz);N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(k,k,k)}};
-  const tr=new T.CylinderGeometry(.14,.24,4.4,fino?6:3,1,true);add(tr,.55,0,1.6,0);
-  const bola=(r,sy,x,y,z)=>{const g=new T.IcosahedronGeometry(r,fino?2:0),p=g.attributes.position;if(fino){for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=1+.2*Math.sin(a*3.1+y)*Math.cos(b*3.7)*Math.sin(c*2.9+x)+.12*(hash(Math.round(a*50)*3+Math.round(b*50)*7+Math.round(c*50)*13)-.5);p.setXYZ(i,a*k,b*k,c*k)}g.computeVertexNormals()}g.scale(1,sy,1);add(g,1,x,y,z)};
-  if(pino){bola(2.7,.72,0,5.2,0);if(fino){bola(1.9,.75,.9,7,.3);bola(1.7,.7,-1,6.6,-.6)}else bola(1.8,.8,0,7.1,0)}
-  else{bola(3,.85,0,5,0);if(fino){bola(2,.8,1.6,4.4,.8);bola(2.1,.8,-1.3,5.6,-1)}}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g;
+// textura de fulles: la cantonada superior esquerra és opaca i blanca (tronc i cor de la copa)
+function texFulles(){
+  const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');
+  for(let i=0;i<230;i++){const a=hash(i*1.3)*6.283,d=Math.sqrt(hash(i*2.7+5))*104,x=N/2+Math.cos(a)*d,y=N/2+Math.sin(a)*d,l=120+135*hash(i*4.1+2)|0;
+    g.save();g.translate(x,y);g.rotate(hash(i*7.7)*6.283);g.fillStyle=`rgb(${l},${l},${l*.92|0})`;g.beginPath();g.ellipse(0,0,13+7*hash(i+.3),5.5+3*hash(i+.6),0,0,6.283);g.fill();g.restore()}
+  g.fillStyle='#fff';g.fillRect(0,0,22,22);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
+}
+function geoArbol(fino,pino,mata){
+  const P=[],N=[],C=[],W=[],ll=y=>.72+.5*clamp(y/9,0,1),
+  add=(g,c,ox,oy,oz)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const k=Array.isArray(c)?1:c*ll(mata?p.getY(i)*2.2+3:p.getY(i)+oy);P.push(p.getX(i)+ox,p.getY(i)+oy,p.getZ(i)+oz);N.push(n.getX(i),n.getY(i),n.getZ(i));Array.isArray(c)?C.push(...c):C.push(k,k,k);W.push(.03,.97)}};
+  if(!mata){const tr=new T.CylinderGeometry(.13,.25,4.4,fino?7:3,1,true);add(tr,[.95,.55,.95],0,1.6,0)}
+  let h=pino?1:mata?2:3;const R=()=>hash(h+=1.37);
+  const bola=(r,sy,x,y,z)=>{
+    const g=new T.IcosahedronGeometry(fino?r*.74:r,fino?1:0);g.scale(1,sy,1);add(g,fino?.5:.86,x,y,z);
+    if(fino){const n=Math.round(r*r*(mata?9:8.5)),u=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),q=new T.Vector3();
+      for(let i=0;i<n;i++){const v=1-2*(i+.5)/n,f=i*2.39996+R()*.5,w=Math.sqrt(1-v*v),k=r*(.78+.24*R()),t=r*(.3+.12*R())+.12;u.set(Math.cos(f)*w,v,Math.sin(f)*w);
+        a.set(R()-.5,R()-.5,R()-.5).cross(u).normalize();b.copy(u).multiplyScalar(.45+.5*R()).addScaledVector(q.crossVectors(u,a),1).normalize();
+        const ox=x+u.x*k,oy=y+u.y*k*sy,oz=z+u.z*k,l=1.22*(.78+.45*R())*(.72+.36*(v*.5+.5))*ll(mata?5+u.y*3:oy);
+        for(const[s1,s2]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){P.push(ox+(a.x*s1+b.x*s2)*t,Math.max(mata?.05:-9,oy+(a.y*s1+b.y*s2)*t),oz+(a.z*s1+b.z*s2)*t);N.push(u.x,u.y*.8+.35,u.z);C.push(l,l,l);W.push(.5+.405*s1,.5+.405*s2)}}}};
+  if(mata){bola(3,.95,0,1.6,0);if(fino){bola(1.9,.9,1.4,1.3,.9);bola(1.9,.9,-1.3,1.5,-.9)}}
+  else if(pino){bola(2.6,.72,0,5.2,0);if(fino){bola(1.9,.75,.9,7,.3);bola(1.7,.7,-1,6.6,-.6)}else bola(1.8,.8,0,7.1,0)}
+  else{bola(3,.85,0,5,0);if(fino){bola(2,.8,1.4,4.6,.8);bola(2.1,.8,-1.2,5.6,-1)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('uv',new T.Float32BufferAttribute(W,2));return g;
 }
 // Alzina dels Colls: 16,5 m de alto, 28,6 m de copa y 3,80 m de perímetro de tronco
 Mundo.ALZINA={x:-738,n:-881,alto:16.5,copa:28.6};
 Mundo.arboles=frac=>{
-  const q=Mundo.arbolesXY,m=(q.length/2*frac)|0,celdas=new Map(),mat=new T.MeshLambertMaterial({vertexColors:true}),GEO=[[geoArbol(false,true),geoArbol(true,true)],[geoArbol(false,false),geoArbol(true,false)]];
-  for(let i=0;i<m;i++){const x=q[2*i]/10,n=q[2*i+1]/10;if(Mundo.parc.dins(x,n))continue;const e=hash(i*3.3)<.7?0:1,k=Math.floor(x/375)+','+Math.floor(n/375)+','+e;(celdas.get(k)||celdas.set(k,[]).get(k)).push(x,n,i)}
+  const q=Mundo.arbolesXY,m=(q.length/2*frac)|0,celdas=new Map(),mat=new T.MeshLambertMaterial({vertexColors:true,map:texFulles(),alphaTest:.42,side:T.DoubleSide}),GEO=[[geoArbol(false,true),geoArbol(true,true)],[geoArbol(false,false),geoArbol(true,false)]];
+  const reals=window.ARBRES||[],[ox0,on0,ox1,on1]=Mundo.ORTO;
+  for(let i=0;i<m;i++){const x=q[2*i]/10,n=q[2*i+1]/10;if(Mundo.parc.dins(x,n)||reals.length&&x>ox0+2&&x<ox1-2&&n>on0+2&&n<on1-2)continue;const e=hash(i*3.3)<.7?0:1,k=Math.floor(x/375)+','+Math.floor(n/375)+','+e;(celdas.get(k)||celdas.set(k,[]).get(k)).push(x,n,i)}
   const g=new T.Group(),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),c=new T.Color();
   for(const[k,a]of celdas){const e=+k.split(',')[2],I=new T.InstancedMesh(GEO[e][0],mat,a.length/3);
     for(let i=0;i<a.length/3;i++){const[x,n,id]=[a[3*i],a[3*i+1],a[3*i+2]],s=.75+hash(id)*.65;E.set(0,hash(id+.5)*6.28,0);M.compose(new T.Vector3(x,Mundo.suelo(x,n)-.2,-n),Q.setFromEuler(E),new T.Vector3(s*1.05,s*(.9+.35*hash(id+.2)),s*1.05));I.setMatrixAt(i,M);
       c.setHSL(e?.22+.04*hash(id+.7):.25+.05*hash(id+.7),e?.38:.4,.17+.09*hash(id+.9));I.setColorAt(i,c)}
     I.computeBoundingSphere();I.castShadow=true;I.receiveShadow=false;I.userData={geo:GEO[e],c:I.boundingSphere.center};g.add(I)}
-  g.userData.lod=(cam,d)=>{for(const I of g.children)I.geometry=I.userData.geo[cam.distanceTo(I.userData.c)<d?1:0]};
+  // al poble: arbres i arbustos situats amb l'ortofoto infraroja, amb la seva mida i color
+  if(reals.length){const cel=new Map(),GM=[geoArbol(false,false,true),geoArbol(true,false,true)],hsl={};
+    reals.forEach((a,i)=>{const x=a[0]/10,n=a[1]/10,t=+a[3];if(Mundo.parc.dins(x,n))return;const e=t===0?2:t===2||hash(i*3.3)<.75?1:0,k=Math.floor(x/90)+','+Math.floor(n/90)+','+e;(cel.get(k)||cel.set(k,[]).get(k)).push([x,n,a[2]/10,t,a[4],i])});
+    for(const[k,a]of cel){const e=+k.split(',')[2],G=e===2?GM:GEO[e],I=new T.InstancedMesh(G[0],mat,a.length);
+      a.forEach(([x,n,r,t,h,id],i)=>{const s=r/(e===0?2.6:3.3),alt=t===2?3.4+r*1.1:2.4+r*1.75,sy=t===0?(.55+r*.85)/4.4:alt*(.9+.25*hash(id+.2))/7.6;E.set(0,hash(id+.5)*6.28,0);M.compose(new T.Vector3(x,Mundo.suelo(x,n)-(t===0?.1:.05),-n),Q.setFromEuler(E),new T.Vector3(s,sy,s));I.setMatrixAt(i,M);
+        c.set('#'+h).getHSL(hsl);c.setHSL(clamp(hsl.h,.16,.3)*.6+.24*.4,clamp(hsl.s*1.5+.12,.24,.46),clamp(hsl.l*.7+.12,.15,.27)+.04*hash(id+.9));I.setColorAt(i,c)});
+      I.computeBoundingSphere();I.castShadow=true;I.receiveShadow=false;I.userData={geo:G,prop:.5,c:I.boundingSphere.center};g.add(I)}}
+  g.userData.lod=(cam,d)=>{for(const I of g.children)I.geometry=I.userData.geo[cam.distanceTo(I.userData.c)<d*(I.userData.prop||1)?1:0]};
   return g;
 };
 })();
