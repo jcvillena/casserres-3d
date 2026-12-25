@@ -10,7 +10,7 @@ let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'h
 const FICH={terreno:['terreno.json',906e3],edificios:['edificios.json',482e3],calles:['calles.json',410e3],zonas:['zonas.json',496e3],near:['near.jpg',192e3],mid:['mid.jpg',1000e3],far:['far.jpg',283e3],pedra1:['pedra1.jpg',220e3],pedra2:['pedra2.jpg',90e3],lloses:['lloses.jpg',200e3],banderes:['banderes.jpg',35e3]},D={},img={};
 let leido=0;const total=Object.values(FICH).reduce((s,f)=>s+f[1],0);
 try{await Promise.all(Object.entries(FICH).map(async([k,[f]])=>{
-  const r=await fetch(f+'?v=5');if(!r.ok)throw Error(f);const tr=[];
+  const r=await fetch(f+'?v=6');if(!r.ok)throw Error(f);const tr=[];
   if(r.body){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;tr.push(value);leido+=value.length;$('pr').value=Math.min(.8,leido/total*.8);$('pt').textContent=`Carregant el poble, ${(leido/1e6).toFixed(1).replace('.',',')} MB`}}else tr.push(await r.arrayBuffer());
   const b=new Blob(tr,{type:f.endsWith('jpg')?'image/jpeg':'application/json'});
   if(f.endsWith('jpg')){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();img[k]=i}else D[k]=JSON.parse(await b.text());
@@ -25,7 +25,7 @@ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpd
 Mundo.prepara(D.terreno);
 await fase('Pintant el terreny i els carrers',.84);const terra=Mundo.terreno(D,img,cap);E.add(terra);
 await fase('Aixecant els edificis',.9);Mundo.carrer.prepara(D);E.add(Mundo.edificios(D));E.add(Mundo.carrer.malla(img,cap),Mundo.parc.malla(img,cap,terra.children[0].material,D.terreno.levels[0].half));
-await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina());
+await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina(flojo));
 E.fog=new T.FogExp2(0xffffff,2.9e-5);
 const sol=new T.DirectionalLight(0xffffff,3),cieloL=new T.HemisphereLight(0xffffff,0x8a7a60,1);sol.castShadow=true;sol.shadow.mapSize.setScalar(flojo?2048:4096);sol.shadow.normalBias=.35;sol.shadow.bias=-.0004;E.add(sol,sol.target,cieloL);
 const uC={cen:{value:new T.Color()},hor:{value:new T.Color()},hal:{value:new T.Color()},sol:{value:V(0,1,0)},n:{value:0}};
@@ -47,7 +47,7 @@ let hora=19;const dirSol=V(0,1,0);
 const mez=(o,tabla,e)=>{let i=0;while(i<tabla.length-2&&e>tabla[i+1][0])i++;const[a,b]=[tabla[i],tabla[i+1]],t=clamp((e-a[0])/(b[0]-a[0]),0,1);return o.set(a[1]).lerp(new T.Color(b[1]),t)};
 function ponHora(h){hora=h;const la=42.013*Math.PI/180,de=23.38*Math.PI/180,H=(h-2+1.8435/15-12-.01)*15*Math.PI/180;
   const se=Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(H),e=Math.asin(se),es=-Math.cos(de)*Math.sin(H),no=Math.cos(la)*Math.sin(de)-Math.sin(la)*Math.cos(de)*Math.cos(H),g=e*180/Math.PI;
-  uC.sol.value.set(es,se,-no);const n=1-T.MathUtils.smoothstep(g,-9,1);uC.n.value=n;Mundo.uNoche.value=n;Mundo.carrer.nit(n);Mundo.parc.nit(n);
+  uC.sol.value.set(es,se,-no);const n=1-T.MathUtils.smoothstep(g,-9,1);uC.n.value=n;Mundo.uNoche.value=n;Mundo.carrer.nit(n);Mundo.parc.nit(n);Mundo.alzinaNit(n);
   mez(uC.cen.value,[[-12,'#050a1c'],[-4,'#1c2b57'],[4,'#3f66a4'],[20,'#3573c4'],[60,'#2b6ac2']],g);mez(uC.hor.value,[[-12,'#0d1530'],[-5,'#5b4a6b'],[1,'#e79a6b'],[10,'#e3cdb2'],[25,'#bcd3e6'],[60,'#b5d0e8']],g);mez(uC.hal.value,[[-12,'#000000'],[-5,'#8a3c30'],[2,'#ff9a50'],[15,'#ffd9a0'],[50,'#ffffff']],g);
   E.fog.color.copy(uC.hor.value);
   if(g>-1){dirSol.set(es,Math.max(se,.03),-no).normalize();mez(sol.color,[[-1,'#ff6a30'],[4,'#ffa066'],[14,'#ffd7a6'],[35,'#fff3e0'],[60,'#ffffff']],g);sol.intensity=3.3*T.MathUtils.smoothstep(g,-1,9)+.001}
@@ -66,9 +66,9 @@ function calle(x,n,f,mx){let m=mx,o=null;for(const s of seg){if(Math.min(s[0],s[
 
 // ---------- lugares ----------
 // [nombre, este, norte, qué es, distancia, rumbo de la cámara en grados]
-const LUG=[['Mare de Déu dels Àngels',-99,99,'Església parroquial',130,75],['Plaça de Santa Maria',-150,62,'Plaça',150,20],["Plaça de l'Ajuntament",-192,130,'Plaça',140,40],["Ermita de l'Antiguitat",53,281,'Ermita',130,330],['Cementiri',76,300,'Cementiri',200,350],['Parc dels Avets',-172,287,'Parc',90,165],['Escola Princesa Làscaris',-90,-77,'Escola',200,20],['Pavelló municipal',-95,-140,'Pavelló',200,20],['Camp de futbol',-942,-5,'Camp de futbol',300,60],['Les Tres Creus',-150,435,'Indret',220,340],['Sant Pau de Casserres',-68,1626,'Església romànica, segle XII',150,330],['Alzina dels Colls',-741,-882,'Arbre monumental',95,30,"Alzina de 16,5 m d'alçada, amb una capçada de 28,6 m de diàmetre i 3,80 m de volt de canó."],['El Guixaró',3577,-1813,'Colònia tèxtil',650,30],['Gironella',3233,2306,'Poble veí',1100,20]];
+const LUG=[['Mare de Déu dels Àngels',-99,99,'Església parroquial',130,75],['Plaça de Santa Maria',-150,62,'Plaça',150,20],["Plaça de l'Ajuntament",-198,140,'Plaça',75,-40,"Avui es diu plaça de l'U d'Octubre de 2017."],["Ermita de l'Antiguitat",53,281,'Ermita',130,330],['Cementiri',76,300,'Cementiri',200,350],['Parc dels Avets',-172,287,'Parc',90,165],['Escola Princesa Làscaris',-90,-77,'Escola',200,20],['Pavelló municipal',-95,-140,'Pavelló',200,20],['Camp de futbol',-942,-5,'Camp de futbol',300,60],['Les Tres Creus',-150,435,'Indret',220,340],['Sant Pau de Casserres',-68,1626,'Església romànica, segle XII',150,330],['Alzina dels Colls',-738,-881,'Arbre monumental',75,-68,"Alzina de 16,5 m d'alçada, amb una capçada de 28,6 m de diàmetre i 3,80 m de volt de canó."],['El Guixaró',3577,-1813,'Colònia tèxtil',650,30],['Gironella',3233,2306,'Poble veí',1100,20]];
 for(const l of LUG){const b=D.edificios.find(b=>b.n&&(b.n===l[0]||l[0].includes('Antiguitat')&&b.n.includes('Antiguitat')));if(b){l[1]=b.torre?b.torre[0]:b.cx;l[2]=b.torre?b.torre[1]:b.cn;l.b=b}}
-const VIS=[['Tot el poble','Vista general des del sud',()=>aire(-60,20,900,8,62)],['El poble i els Pirineus','Amb el relleu real al fons',()=>aire(-120,330,1050,-12,80)],['Nucli antic','Els carrers més antics, des de l\'aire',()=>aire(-110,140,260,-30,58)],['Passeig pel Carrer Major','A peu, amb les façanes fetes a partir de fotos',()=>pie(-181.6,187.6,-.36)],['Entrada al Parc dels Avets','A peu, segons una foto del parc',()=>pie(-180.4,309.2,2.845)],['Passeig per la Plaça de Santa Maria','A peu',()=>pie(-150,60,.9)]];
+const VIS=[['Tot el poble','Vista general des del sud',()=>aire(-60,20,900,8,62)],['El poble i els Pirineus','Amb el relleu real al fons',()=>aire(-120,330,1050,-12,80)],['Nucli antic','Els carrers més antics, des de l\'aire',()=>aire(-110,140,260,-30,58)],['Passeig pel Carrer Major','A peu, amb les façanes fetes a partir de fotos',()=>pie(-181.6,187.6,-.36)],["Passeig per la Plaça de l'Ajuntament",'A peu, segons una foto de la plaça',()=>pie(-203.5,128,-.3)],['Entrada al Parc dels Avets','A peu, segons una foto del parc',()=>pie(-180.4,309.2,2.845)],['Camí de l\'Alzina dels Colls','A peu, des del lloc d\'una foto',()=>pie(-705.5,-895.3,-1.13)],['Passeig per la Plaça de Santa Maria','A peu',()=>pie(-150,60,.9)]];
 const etq=[...LUG.map(l=>({t:l[0],p:V(l[1],(l.b?l.b.ytop:Mundo.suelo(l[1],l[2])+(l[6]?17:6))+1,-l[2]),max:l[4]>600?9000:3200,min:0}))];
 for(const[t,lo,la,h]of[['Pedraforca',1.7028,42.2397,2506]]){const x=(lo-1.8435)*D.terreno.k[0],n=(la-42.013)*D.terreno.k[1];etq.push({t:t+', 2.506 m',p:V(x,h-600-(x*x+n*n)/1.464e7+30,-n),max:90000,min:15000})}
 for(const e of etq){e.el=document.createElement('span');e.el.textContent=e.t;$('rot').append(e.el)}
@@ -159,7 +159,7 @@ function cuadro(t){const dt=Math.min(.05,(t-ant)/1000);ant=t;
   if(pend){pend=false;dibuja();
     if(dt<.05&&dt>.001){fps+=dt;if(++nf===40){if(fps/nf>.034&&R.getPixelRatio()>1){R.setPixelRatio(Math.max(1,R.getPixelRatio()*.8));R.setSize(innerWidth,innerHeight,false);pend=true}fps=nf=0}}}
   requestAnimationFrame(cuadro)}
-function dibuja(){bosque.userData.lod(act.p,flojo?260:480);sombras();cielo.position.copy(act.p);cam.updateMatrixWorld();R.render(E,cam);rotulos()}
+function dibuja(){Mundo.alzinaLod(act.p);bosque.userData.lod(act.p,flojo?260:480);sombras();cielo.position.copy(act.p);cam.updateMatrixWorld();R.render(E,cam);rotulos()}
 window.visor={pon,cam,E,T,bosque,aire,pie,ponHora,setModo,o,w,R,LUG,VIS,edif,choca,listo:()=>!anim,salta(){if(anim){anim=null;pon(pose());sombra=true}dibuja()},paso(d){paso(d);pon(pose())},tec};
 ponHora(19);setModo('aire');o.d*=innerWidth<innerHeight?1.15:1;pon(pose());tam();lista();
 await fase('Fet',1);dibuja();$('carga').hidden=true;
