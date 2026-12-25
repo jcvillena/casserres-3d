@@ -1,10 +1,10 @@
 'use strict';
-// Vegetació davant de les cases: arbres, xiprers, palmeres, enfiladisses, tanques verdes, jardineres i testos.
+// Vegetació davant de les cases: arbres, arbustos, xiprers, palmeres, enfiladisses, tanques verdes, jardineres i testos.
 // Les plantes surten de plantes.js (només dades, tretes de les fotos per agent/valida_veg.py).
 // casa + em = façana; u = 0..1 d'esquerra a dreta mirant-la; dist = metres cap al carrer; h, w = alçada i amplada en metres
 (()=>{
 const T=THREE,lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),hash=n=>{const s=Math.sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s)};
-const VERD={arbre:'#6d8a3c',xiprer:'#3d5636',palmera:'#6f8f45',enfiladissa:'#55793a','tanca verda':'#4d7038',jardinera:'#5f8240',test:'#5f8240'};
+const VERD={arbre:'#6d8a3c',xiprer:'#3d5636',palmera:'#6f8f45',enfiladissa:'#55793a','tanca verda':'#4d7038',jardinera:'#5f8240',arbust:'#55753a',test:'#5f8240'};
 function facana(D,q){ // la cara de la casa més propera a em, amb la normal cap enfora
   const b=D.edificios[q.casa];if(!b)return null;let P=[],A=0;for(let i=0;i<b.p.length;i+=2)P.push([b.p[i]/10,b.p[i+1]/10]);P.forEach((a,i)=>{const c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]});if(A<0)P.reverse();
   let m=1e9,F=null;P.forEach((a,i)=>{const c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)return;const e=Math.hypot((a[0]+c[0])/2-q.em[0],(a[1]+c[1])/2-q.em[1]);if(e<m){m=e;F={a,L,d:[(c[0]-a[0])/L,(c[1]-a[1])/L],N:[(c[1]-a[1])/L,-(c[0]-a[0])/L]}}});return m<3?F:null}
@@ -36,7 +36,10 @@ Mundo.vegetacio=(D,flojo,llista=window.PLANTES||[])=>{
     'tanca verda'(o,q,c,flor,F,W,t){const g2=.28,D2=.32,n=Math.round(cl((q.w*2*q.h+q.w*.6)*48,80,2600)*DENS),nn=V(F.N[0],0,-F.N[1]),dd=V(F.d[0],0,-F.d[1]);for(let i=0;i<cl(q.w/.5,1,60);i++){const x=t+(i+.5)/(q.w/.5)*q.w-q.w/2,b=W(x,0,q.dist),m=new T.Matrix4().makeBasis(dd,V(0,1,0),nn);geo(new T.BoxGeometry(.52,q.h*.9,g2*1.5),'#'+K.setRGB(c[0]*.35,c[1]*.35,c[2]*.35).getHexString(),m.setPosition(b.x,b.y+q.h*.45,b.z))}
       for(let i=0;i<n;i++){const f=R(),x=t+(R()-.5)*q.w,dalt=f<.25,s=f<.62?1:-1,y=dalt?q.h*(.95+.07*R()):Math.sqrt(R())*q.h,d=dalt?(R()-.5)*2*D2:s*D2*(.85+.25*R()),N=dalt?V(0,1,0):V(nn.x*s,.3,nn.z*s).normalize();const p=W(x,y,q.dist+d);brot('fulla',p,.14/Math.sqrt(DENS)*(.8+.5*R()),N,to(c,dalt?1.1:lerp(.6,1,y/q.h)),1);if(flor&&R()<.1)brot('flor',p.addScaledVector(N,.06),.07,N,to(flor,1),.6)}},
     jardinera(o,q,c,flor,F,W,t){const cH=Math.min(.42,q.h*.45),m=new T.Matrix4().makeBasis(V(F.d[0],0,-F.d[1]),V(0,1,0),V(F.N[0],0,-F.N[1])),pr=q.y?.2:.36;geo(new T.BoxGeometry(q.w,cH,pr),q.test||'#a5603f',m.clone().setPosition(o.x,o.y+cH/2,o.z));geo(new T.BoxGeometry(q.w-.05,.02,pr-.05),'#3b2c22',m.clone().setPosition(o.x,o.y+cH+.005,o.z));const k=Math.max(1,Math.round(q.w/.3));for(let i=0;i<k;i++){const x=t+((i+.5)/k-.5)*q.w,ha=(q.h-cH)*(.8+.3*R()),p=W(x,(q.y||0)+cH+ha*.5,q.dist);copa(p,Math.min(.24,pr*.8),ha*.55,Math.round(26*Math.sqrt(DENS)),.085,c,flor,.4)}},
-    test(o,q,c,flor){const H=Math.min(.5,q.h*.4),r=cl(q.w*.32,.07,.32),ha=q.h-H;test(o,r,H,q.test||'#a5603f');if(ha>.7)pal(V(o.x,o.y+H,o.z),V(o.x,o.y+H+ha*.5,o.z),.02,.012,'#5d4b3a',5);copa(V(o.x,o.y+H+ha*.52,o.z),q.w/2,ha*.52,Math.round(cl(40+q.w*ha*130,40,220)*Math.sqrt(DENS)),cl(q.w*.16,.05,.13),c,flor,.35)}};
+    arbust(o,q,c,flor){copa(V(o.x,o.y+q.h*.46,o.z),q.w/2,q.h*.54,Math.round(cl(60+q.w*q.h*95,60,420)*DENS),cl(q.w*.11,.07,.2),c,flor,.25)},
+    test(o,q,c,flor){if(q.w>1.2){ // cossi ample i baix amb un arbust rodó
+        geo(new T.CylinderGeometry(q.w/2,q.w*.2,.5,20,1),q.test||'#3a3d3e',new T.Matrix4().makeTranslation(o.x,o.y+.25,o.z));geo(new T.CircleGeometry(q.w*.47,20).rotateX(-Math.PI/2),'#3b2c22',new T.Matrix4().makeTranslation(o.x,o.y+.51,o.z));const a=q.h-.45;copa(V(o.x,o.y+.45+a/2,o.z),q.w*.36,a/2,Math.round(240*Math.sqrt(DENS)),.1,c,flor);return}
+      const H=Math.min(.5,q.h*.4),r=cl(q.w*.32,.07,.32),ha=q.h-H;test(o,r,H,q.test||'#a5603f');if(ha>.7)pal(V(o.x,o.y+H,o.z),V(o.x,o.y+H+ha*.5,o.z),.02,.012,'#5d4b3a',5);copa(V(o.x,o.y+H+ha*.52,o.z),q.w/2,ha*.52,Math.round(cl(40+q.w*ha*130,40,220)*Math.sqrt(DENS)),cl(q.w*.16,.05,.13),c,flor,.35)}};
   llista.forEach((q,i)=>{const F=facana(D,q),f=F&&FER[q.tipus];if(!f)return;S=i*977+q.casa*3.1;const t=q.u*F.L,W=(t,y,d)=>{const x=F.a[0]+F.d[0]*t+F.N[0]*d,n=F.a[1]+F.d[1]*t+F.N[1]*d;return V(x,Mundo.suelo(x,n)+.05+y,-n)};q={dist:.4,...q};
     const ob=((Mundo.carrer.obertures||{})[q.casa]||[]).filter(b=>Math.hypot(b[4]-F.a[0],b[5]-F.a[1])<.3);f(W(t,q.y||0,q.dist),q,rgb(q.color||VERD[q.tipus]),q.flor&&rgb(q.flor),F,W,t,ob)});
   // ---------- textures i materials ----------
