@@ -14,4 +14,4 @@ Visor 3D navegable del poble de Casserres (Berguedà). És una web estàtica: `i
 
 Tret del que surt a les fotos, les façanes, els colors, les teulades, els arbres i els fanals són una recreació.
 
-Joc de pistes (`joc.js`): nou coses del poble per trobar i tocar, pensat per a nens. Enllaç directe: https://jcvillena.github.io/casserres-3d/#joc
+Joc «Encantats» (carpeta `encantats/`): personatges de les llegendes i de les festes amagats pels carrers, pensat per a nens amb un adult. S'hi entra des del botó del visor.

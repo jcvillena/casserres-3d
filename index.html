@@ -2,6 +2,7 @@
 <html lang="ca"><head><meta charset="utf-8">
 <title>Casserres en 3D</title>
 <meta name="claude:search" content="Visor 3D navegable del poble de Casserres (Berguedà, Barcelona), en català, amb els edificis, els carrers, els boscos i el relleu a partir de dades geogràfiques obertes. Es recorre des de l'aire, a peu o amb dron, es canvia l'hora del dia i s'hi busquen carrers i llocs. S'assembla a un Google Earth d'un sol poble.">
+<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#1f45a8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
@@ -49,10 +50,13 @@ body.pie #ayuda{bottom:auto;top:calc(100px + env(safe-area-inset-top))}
 #carga div{border:4px solid #fff;outline:3px solid #1f45a8;box-shadow:0 0 0 6px #fff;border-radius:8px;padding:16px 36px;font:700 46px/1 "Alegreya SC",Georgia,serif}
 #carga progress{width:240px;height:8px;margin-top:14px;accent-color:#fff}
 @media(max-width:620px){#bar{grid-template-columns:minmax(0,1fr);gap:4px}#modos button{flex:1;padding:0 6px}#hora{padding:0 8px}#tit h1{font-size:25px}#tit p{font-size:14px}#der button{padding:0 11px}#der #norte{padding:0}#placa{bottom:calc(136px + env(safe-area-inset-bottom));font-size:19px;padding:6px 16px}#stick{bottom:calc(196px + env(safe-area-inset-bottom))}#ayuda{bottom:calc(136px + env(safe-area-inset-bottom))}#lista{bottom:136px;top:calc(84px + env(safe-area-inset-top));z-index:3}#tit p i{display:none}}
+#bjoc{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(94px + env(safe-area-inset-top));background:#ffc53d;color:#1c1638;font-weight:700;box-shadow:0 2px 14px #0a143a40;border-radius:8px;min-height:48px;padding:4px 14px 4px 8px;display:flex;align-items:center;gap:8px;text-decoration:none}#bjoc:hover{background:#ffd566}
+#info{top:calc(154px + env(safe-area-inset-top))}@media(max-width:620px){body.pie #ayuda{top:calc(146px + env(safe-area-inset-top))}#bjoc{top:calc(88px + env(safe-area-inset-top))}}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Vista 3D de Casserres"></canvas>
 <div id="rot" aria-hidden="true"></div>
 <div id="tit" class="p"><h1>Casserres</h1><p>Berguedà<i style="font-style:normal">, Barcelona</i></p></div>
+<a id="bjoc" href="https://jcvillena.github.io/casserres-3d/encantats/"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="26" r="12" fill="#f2c39b"/><circle cx="15.500" cy="26" r="4" fill="#fff"/><circle cx="24.500" cy="26" r="4" fill="#fff"/><circle cx="16.500" cy="26" r="2" fill="#1c1638"/><circle cx="23.500" cy="26" r="2" fill="#1c1638"/><path d="M8 20Q9 4 25 2q6 0 5 5-4-1-4 2 5 5 6 11-12-6-24 0z" fill="#d23b2f"/><path d="M8 21q12-6 24 0" stroke="#fff" stroke-width="3.500" fill="none" stroke-linecap="round"/></svg>Juga a Encantats</a>
 <div id="der"><button id="blug" aria-expanded="false">Llocs</button><button id="bfue">Dades</button><button id="norte" aria-label="Orienta al nord"><svg width="26" height="26" viewBox="-13 -13 26 26"><g id="aguja"><path d="M0-12 5 0H-5z" fill="#d8352a"/><path d="M0 12 5 0H-5z" fill="currentColor"/></g></svg></button></div>
 <section id="lista" class="p" hidden><input id="busca" type="search" placeholder="Cerca un carrer o un lloc" aria-label="Cerca un carrer o un lloc" autocomplete="off"><div id="res"></div></section>
 <section id="info" class="p" hidden aria-live="polite"><h2 id="it"></h2><p id="ip"></p><button class="x" aria-label="Tanca">×</button></section>
@@ -68,10 +72,10 @@ body.pie #ayuda{bottom:auto;top:calc(100px + env(safe-area-inset-top))}
 <h3>Què és real i què és aproximat</h3><p>La planta i la posició de cada edifici són reals. <span id="cuenta"></span></p><p>Tret del que surt a les fotos, les façanes, els colors, la forma de les teulades, la posició de cada arbre i els fanals són una recreació. L'alçada del campanar també és aproximada.</p><p>La llum és la del 17 de juny, en hora local.</p></section>
 <div id="carga"><div>Casserres</div><progress id="pr" max="1" value="0"></progress><span id="pt">Carregant el poble</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="mundo.js?v=9"></script>
-<script src="alzina.js?v=9"></script>
-<script src="parc.js?v=9"></script>
-<script src="carrer.js?v=9"></script>
-<script src="visor.js?v=9"></script>
-<script src="joc.js?v=9"></script>
+<script src="mundo.js?v=10"></script>
+<script src="alzina.js?v=10"></script>
+<script src="parc.js?v=10"></script>
+<script src="carrer.js?v=10"></script>
+<script src="visor.js?v=10"></script>
+<script>if(location.hash==="#joc")location.replace(document.getElementById("bjoc").href)</script>
 </body></html>
