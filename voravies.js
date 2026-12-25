@@ -1,0 +1,25 @@
+'use strict';
+// Voreres amb vorada, parterres i passos de vianants. Dades: voreres.js, fet per voreres.py
+(()=>{
+const T=THREE,hash=n=>{const s=Math.sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+Mundo.voreres=(cap,V=window.VORERES)=>{
+  const g=new T.Group(),uD={value:1};Mundo.vorNit=n=>{uD.value=1-n};if(!V)return g;
+  const at=(a,k)=>new T.Float32BufferAttribute(a,k),S=Mundo.suelo,H=.12,llenc=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=cap.aniso;return t};
+  // panot de quatre pastilles, 1,6 m de costat
+  const panot=llenc(512,512,x=>{x.fillStyle='#8f887c';x.fillRect(0,0,512,512);for(let i=0;i<8;i++)for(let j=0;j<8;j++){const v=188+26*hash(i*9+j)|0;for(let a=0;a<2;a++)for(let b=0;b<2;b++){const w=v+8*hash(i+j*7+a*3+b)-4|0;x.fillStyle=`rgb(${w},${w-7},${w-18})`;x.fillRect(i*64+1.5+a*31,j*64+1.5+b*31,29.5,29.5)}}for(let i=0;i<2600;i++){x.fillStyle=hash(i)<.5?'#0000000d':'#ffffff12';x.fillRect(hash(i+.3)*512,hash(i+.6)*512,3+hash(i)*5,2)}});
+  const terra=llenc(256,256,x=>{x.fillStyle='#6b5642';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){x.fillStyle=['#55432f80','#80694f80','#4f5a2c70','#8f785c60'][hash(i)*4|0];x.beginPath();x.arc(hash(i+.3)*256,hash(i+.6)*256,1+hash(i+.8)*3,0,7);x.fill()}});
+  const mat=(o,clau)=>{const m=new T.MeshLambertMaterial(o);m.onBeforeCompile=s=>{s.uniforms.uD=uD;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uD;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.18*uD;')};m.customProgramCacheKey=()=>'vor'+clau;return m};
+  const malla=(p,n,u,c,m)=>{const G=new T.BufferGeometry();G.setAttribute('position',at(p,3));G.setAttribute('normal',at(n,3));if(u)G.setAttribute('uv',at(u,2));if(c)G.setAttribute('color',at(c,3));const o=new T.Mesh(G,m);o.receiveShadow=true;g.add(o)};
+  const sobre=([X,I],h,m,esc)=>{const p=[],n=[],u=[];for(const i of I){const x=X[2*i]/100,k=X[2*i+1]/100;p.push(x,S(x,k)+h,-k);n.push(0,1,0);u.push(x/esc,k/esc)}malla(p,n,u,null,m)};
+  sobre(V.v,H,mat({map:panot},'p'),1.6);sobre(V.t,H-.03,mat({map:terra},'t'),2);
+  // vorades: pedra de 15 cm a la vora, amb la cara vertical cap al carrer
+  {const p=[],n=[],c=[],K=new T.Color(),rgb=s=>{K.set(s);return[K.r,K.g,K.b]},PED=rgb('#c3bcae'),GRO=rgb('#d3a33a'),G=V.g.map(v=>v/100),w=.14;
+    for(const L of[...V.k,...V.kt])for(let i=0;i+3<L.length;i+=2){const a=[L[i]/100,L[i+1]/100],b=[L[i+2]/100,L[i+3]/100],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.02)continue;const N=[(b[1]-a[1])/l,-(b[0]-a[0])/l],ya=S(...a),yb=S(...b),gr=a[0]>G[0]-.1&&a[0]<G[2]+.1&&a[1]>G[1]-.1&&a[1]<G[3]+.1,k=.9+.16*hash(a[0]*3+a[1]),col=(gr?GRO:PED).map(v=>v*k),q=(P,m,cc)=>{for(const j of[0,1,2,0,2,3]){p.push(...P[j]);n.push(...m);c.push(...cc)}};
+      q([[a[0],ya-.25,-a[1]],[b[0],yb-.25,-b[1]],[b[0],yb+H+.004,-b[1]],[a[0],ya+H+.004,-a[1]]],[N[0],0,-N[1]],col.map(v=>v*.86));
+      q([[a[0],ya+H+.006,-a[1]],[b[0],yb+H+.006,-b[1]],[b[0]-N[0]*w,yb+H+.006,-b[1]+N[1]*w],[a[0]-N[0]*w,ya+H+.006,-a[1]+N[1]*w]],[0,1,0],col)}
+    malla(p,n,null,c,mat({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2},'k'))}
+  // ratlles dels passos de vianants, partides perquè segueixin el pendent
+  {const p=[],n=[];for(const q of V.z){const P=[0,2,4,6].map(i=>[q[i]/100,q[i+1]/100]),mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];for(let i=0;i<3;i++){const A=mix(P[0],P[1],i/3),B=mix(P[0],P[1],(i+1)/3),C=mix(P[3],P[2],(i+1)/3),D=mix(P[3],P[2],i/3);for(const v of[A,B,C,A,C,D]){p.push(v[0],S(...v)+.035,-v[1]);n.push(0,1,0)}}}
+    malla(p,n,null,null,mat({color:'#e8e6df',polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8},'z'))}
+  return g};
+})();

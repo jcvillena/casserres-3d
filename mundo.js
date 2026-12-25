@@ -41,39 +41,43 @@ function malla(l,dentro,mat){
 const ANCHO={motorway:11,secondary:8,tertiary:7,residential:6,living_street:5,unclassified:4.5,service:3.5,track:2.8,path:1.1,pedestrian:4,footway:1.8,steps:2,cycleway:2,unknown:3};
 Mundo.ANCHO=ANCHO;
 const URB={residential:1,living_street:1,pedestrian:1};
+// ortofoto de l'ICGC: el poble (25 cm) i els voltants (2 m)
+Mundo.ORTO=[-625,-375,375,250];const FIL='brightness(1.12) saturate(1.06)';
 function pinta(img,imgHalf,half,px,D,nivel){
   const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d'),s=px/(2*half);
   g.imageSmoothingQuality='high';const r=half/imgHalf,w=img.width*r;
-  g.filter='brightness(1.14) saturate(.8)';g.drawImage(img,(img.width-w)/2,(img.height-w)/2,w,w,0,0,px,px);g.filter='none';
+  g.filter=nivel<2?FIL:'brightness(1.14) saturate(.8)';g.drawImage(img,(img.width-w)/2,(img.height-w)/2,w,w,0,0,px,px);
+  if(nivel===0){const[x0,n0,x1,n1]=Mundo.ORTO,k=px/(2*half);g.drawImage(Mundo.orto,(x0+half)*k,(half-n1)*k,(x1-x0)*k,(n1-n0)*k)}g.filter='none';
   g.setTransform(s,0,0,-s,px/2,px/2);g.lineJoin=g.lineCap='round';
   const cam=(p,cierra)=>{g.moveTo(p[0]/10,p[1]/10);for(let i=2;i<p.length;i+=2)g.lineTo(p[i]/10,p[i+1]/10);if(cierra)g.closePath()};
   const vis=p=>{let a=1e9,b=-1e9,e=1e9,f=-1e9;for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);b=Math.max(b,p[i]);e=Math.min(e,p[i+1]);f=Math.max(f,p[i+1])}const h=half*10;return a<h&&b>-h&&e<h&&f>-h};
   const zona=(z,col)=>{g.beginPath();cam(z.p,1);for(const h of z.i)cam(h,1);g.fillStyle=col;g.fill('evenodd')};
   const Z=D.zonas.filter(z=>vis(z.p)),R=D.calles.filter(r=>vis(r.p));
-  if(nivel<2){
+  if(nivel===2){
     const C={residential:'#b3a88fa8',industrial:'#aaa69c90',farmyard:'#b59f7c70',park:'#6f8f4b',garden:'#6d8d49',grass:'#7b9a52',village_green:'#7b9a52',school:'#b9ab95',cemetery:'#a9a897',playground:'#c9ab7c',allotments:'#6d7a4180',parking:'#77777a',works:'#a5a29a90'};
     for(const t of Object.keys(C))for(const z of Z)if(z.t===t)zona(z,C[t]);
     for(const z of Z)if(z.t==='plaza'||z.t==='pedestrian')zona(z,'#c4b49c');
   }
-  for(const z of Z){if(/water|pond|river|reservoir/.test(z.t))zona(z,'#40645f');if(z.t==='swimming_pool'&&nivel<2)zona(z,'#4fb6d6')}
+  for(const z of Z){if(nivel===2&&/water|pond|river|reservoir/.test(z.t))zona(z,'#40645f')}
+  const VN=new Set((window.VORERES||{noms:[]}).noms),ambVor=r=>VN.has(r.n);
   const linea=(r,w,col)=>{g.beginPath();cam(r.p);g.lineWidth=w;g.strokeStyle=col;g.stroke()};
-  for(const r of R)if(r.c[0]==='~'&&nivel<2)linea(r,r.c==='~river'?8:1.6,'#4c6a5c');
+  for(const r of R)if(r.c[0]==='~'&&nivel===2)linea(r,1.6,'#4c6a5c');
   if(nivel===1){const a=Mundo.ALZINA,q=g.createRadialGradient(a.x,a.n,5,a.x,a.n,a.copa*.56);q.addColorStop(0,'#5a4531');q.addColorStop(.8,'#64503ae0');q.addColorStop(1,'#64503a00');g.fillStyle=q;g.fillRect(a.x-17,a.n-17,34,34)}
   const min=nivel===2?9:0;
   if(nivel===0){ // sombra de contacto bajo los edificios
     g.save();g.globalAlpha=.16;for(const w of[5,3,1.4]){g.beginPath();for(const b of D.edificios)if(vis(b.p))cam(b.p,1);g.lineWidth=w;g.strokeStyle='#2a2018';g.stroke()}g.restore();
-    for(const r of R)if(URB[r.c])linea(r,ANCHO[r.c]+3.2,'#b9b2a6');
+    for(const r of R)if(URB[r.c]&&!ambVor(r))linea(r,ANCHO[r.c]+1.4,'#b9b2a6');
   }
   if(nivel===2){for(const r of R)if(/motorway|secondary|tertiary/.test(r.c))linea(r,min*1.3,'#a7a39a');return c}
-  for(const r of R)if(/path|track|footway|steps|unknown|cycleway/.test(r.c))linea(r,ANCHO[r.c]||3,r.c==='path'?'#c2a985b0':'#c4ab88');
-  for(const r of R)if(/service|unclassified/.test(r.c))linea(r,ANCHO[r.c],'#96918a');
+  // a prop, els camins i les carreteres de fora ja es veuen a l'ortofoto; només es repinten els carrers del poble, sense cotxes ni ombres
+  if(nivel===1)return c;
+  for(const a of (window.VORERES||{a:[]}).a){g.beginPath();cam(a,1);g.fillStyle='#737273';g.fill()}
   for(const r of R)if(/residential|living|pedestrian/.test(r.c))linea(r,ANCHO[r.c],r.c==='residential'?'#7c7b7c':'#a59a8b');
-  for(const r of R)if(/motorway|secondary|tertiary/.test(r.c)){linea(r,ANCHO[r.c]+1.4,'#aaa69d')}
   for(const r of R)if(/motorway|secondary|tertiary/.test(r.c)){linea(r,ANCHO[r.c],'#68686c')}
   if(nivel===0){g.setLineDash([3,4]);for(const r of R)if(/secondary|tertiary/.test(r.c))linea(r,.18,'#ffffffc0');g.setLineDash([])}
   // les dues places asfaltades, per damunt dels carrers que les creuen
   if(nivel<2)for(const z of Z)if(/^Plaça de (Santa Maria|l'Ajuntament)/.test(z.n)){zona(z,'#7d7c7c');if(z.n.endsWith('Maria')){g.lineWidth=3.4;g.strokeStyle='#7d7c7c';g.stroke()}}
-  for(const z of Z)if(z.t==='pitch'){const q=[];for(let i=0;i<z.p.length;i+=2)q.push([z.p[i]/10,z.p[i+1]/10]);
+  for(const z of Z)if(z.t==='pitch'&&!(z.p[0]>-6250&&z.p[0]<3750&&z.p[1]>-3750&&z.p[1]<2500)){const q=[];for(let i=0;i<z.p.length;i+=2)q.push([z.p[i]/10,z.p[i+1]/10]);
     let a=0;for(let i=0;i<q.length;i++){const m=q[i],n=q[(i+1)%q.length];a+=m[0]*n[1]-n[0]*m[1]}a=Math.abs(a/2);
     zona(z,a>2500?'#587c42':'#5e7fa3');g.save();g.beginPath();cam(z.p,1);g.clip();g.lineWidth=.5;g.strokeStyle='#fff';
     if(q.length===4){const A=(p,o,t)=>[lerp(p[0],o[0],t),lerp(p[1],o[1],t)],l=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]),m=Math.hypot(q[1][0]-q[2][0],q[1][1]-q[2][1]);
@@ -117,7 +121,7 @@ float caja(vec2 p,vec2 a,vec2 b,vec2 w){vec2 q=smoothstep(a-w,a+w,p)*(1.-smooths
     .replace('#include <color_fragment>',`#include <color_fragment>
     {vec2 fw=max(fwidth(vW.xy),vec2(1e-4));vec3 c=diffuseColor.rgb;float cerca=1.-smoothstep(.03,.25,max(fw.x,fw.y));
     if(vT<.5||(vT>3.5&&vT<5.5)){ // muros: x = vanos, y = metros sobre la base
-      float sd=floor(vW.w*256.+.5)/256.,plantas=vW.z;vec2 p=vec2(fract(vW.x),fract(vW.y/3.));float pi=floor(vW.y/3.),bi=floor(vW.x);vec2 w=vec2(fw.x,fw.y/3.)*.6;w=min(w,vec2(.3));
+      float sd=floor(vW.w*256.+.5)/256.,plantas=floor(vW.z+.5);vec2 p=vec2(fract(vW.x),fract(vW.y/3.));float pi=floor(vW.y/3.),bi=floor(vW.x);vec2 w=vec2(fw.x,fw.y/3.)*.6;w=min(w,vec2(.3));
       float piedra=step(vT,.5)*step(1.001,sd);sd=fract(sd);
       if(piedra>.5||vT>3.5&&vT<4.5){vec2 q=vec2(vW.x*3.2/.55,vW.y/.32);q.x+=floor(q.y)*.5;vec2 f=fract(q);c*=mix(1.,(.82+.3*hh(floor(q)))*(.8+.2*caja(f,vec2(.05),vec2(.95),vec2(.06))),cerca);}
       else c*=1.+(vn(vW.xy*vec2(1.5,.7)+sd*50.)-.5)*.1;
