@@ -125,10 +125,12 @@ malla(img,cap){
   const teranyina=(p0,p1,y,sag,c,r)=>{let a=null;for(let i=0;i<=10;i++){const t=i/10,p=[lerp(p0[0],p1[0],t),y-Math.sin(Math.PI*t)*sag,-lerp(p0[1],p1[1],t)];if(a)tub(a,p,r,c,3);a=p}};
   const PROF=.3,LAM='#9c5a2c';
   const barres=(a,b,y,d,h,c,ps=.115,g=.007)=>{caixa(a,b,y+h,y+h+.04,d-.02,d+.02,c);caixa(a,b,y+.06,y+.09,d-.012,d+.012,c);for(let x=a;x<=b+.001;x+=ps)caixa(x-g,x+g,y,y+h,d-g,d+g,c)};
+  // portes i finestres de cada casa: les enfiladisses no les tapen
+  const forats_=(id,...f)=>{(this.obertures[id]||(this.obertures[id]=[])).push([...f,F.a[0],F.a[1]])};this.obertures={};
   function element(e,terra,ref,top,id,H){
     const[k,u]=e,op=typeof e[e.length-1]==='object'?e[e.length-1]:{},sd=id*7.3+u*31,t=u*F.L;let y,w,h;
     if(k==='r'){const[,,yy,ww,hh]=e,d=op.d||.03,y=ref+yy,a=Math.max(0,t-ww/2),b=Math.min(F.L,t+ww/2),c=col(op.c);if(!op.m)return caixa(a,b,y,y+hh,0,d,op.c);quad(op.m,[W(a,y,d),W(b,y,d),W(b,y+hh,d),W(a,y+hh,d)],nor(0,0,1),[[a/2,y/2],[b/2,y/2],[b/2,(y+hh)/2],[a/2,(y+hh)/2]],c);return}
-    if(k==='w'){const[,,yy,ww,hh]=e,d=op.d||.03,y=ref+yy,a=Math.max(.05,t-ww/2),b=Math.min(F.L-.05,t+ww/2),fc=op.c||'#8d8778',n=op.n||1,enc=hash(sd*1.9)<.4;caixa(a,b,y,y+hh,0,d+.02,[1,1,1],enc?'vidreE':'vidre');for(const[x,z]of[[a,a+.06],[b-.06,b]])caixa(x,z,y,y+hh,0,d+.05,fc);for(const q of[y,y+hh-.06])caixa(a,b,q,q+.06,0,d+.05,fc);for(let i=1;i<n;i++){const x=lerp(a,b,i/n);caixa(x-.025,x+.025,y,y+hh,0,d+.045,fc)}if(op.s)caixa(a+.03,b-.03,y+hh*(1-op.s)+.03,y+hh-.03,0,d+.035,op.pc||'#e9e6dc');caixa(a-.05,b+.05,y-.07,y,0,d+.09,op.c&&op.c[1]<'6'?'#a5968a':fc);return}
+    if(k==='w'){const[,,yy,ww,hh]=e,d=op.d||.03,y=ref+yy,a=Math.max(.05,t-ww/2),b=Math.min(F.L-.05,t+ww/2),_=forats_(id,t,y,ww,hh),fc=op.c||'#8d8778',n=op.n||1,enc=hash(sd*1.9)<.4;caixa(a,b,y,y+hh,0,d+.02,[1,1,1],enc?'vidreE':'vidre');for(const[x,z]of[[a,a+.06],[b-.06,b]])caixa(x,z,y,y+hh,0,d+.05,fc);for(const q of[y,y+hh-.06])caixa(a,b,q,q+.06,0,d+.05,fc);for(let i=1;i<n;i++){const x=lerp(a,b,i/n);caixa(x-.025,x+.025,y,y+hh,0,d+.045,fc)}if(op.s)caixa(a+.03,b-.03,y+hh*(1-op.s)+.03,y+hh-.03,0,d+.035,op.pc||'#e9e6dc');caixa(a-.05,b+.05,y-.07,y,0,d+.09,op.c&&op.c[1]<'6'?'#a5968a':fc);return}
     if(k==='t'){const[,,yy,ww]=e,d=op.d,y=ref+yy,a=Math.max(-.05,t-ww/2),b=Math.min(F.L+.05,t+ww/2),H_=op.h||1,rc=op.rc||'#e9e6dc';
       if(op.r==='v'){caixa(a,b,y-.28,y,0,d,op.c);const g=(p,q)=>caixa(p,q,y-.28,y+.95,d-.1,d+.02,op.c);if(op.rb){const p=lerp(a,b,op.rb[0]),q=lerp(a,b,op.rb[1]);g(a,p);g(q,b);barres(p,q,y,d-.05,.95,rc,.1)}else g(a,b);caixa(a,a+.1,y-.28,y+.95,0,d,op.c);caixa(b-.1,b,y-.28,y+.95,0,d,op.c);caixa(a,b,y+1.04,y+1.08,d-.06,d-.02,'#5a4a3e');return}
       caixa(a,b,y-.16,y,0,d+.05,op.slab||'#cfc8b8');
@@ -136,7 +138,7 @@ malla(img,cap){
       const fu=op.r==='w',ps=fu?.15:.115,gr=fu?.03:.007;barres(a,b,y,d-.02,H_,rc,ps,gr);for(const x of[a,b-.02])for(let z=.06;z<d;z+=ps)caixa(x,x+gr*2,y,y+H_,z,z+gr*2,rc);for(const x of[a,b-.03])caixa(x,x+.03,y+H_,y+H_+.04,0,d,rc);
       if(op.r==='f')for(let x=a+.06;x<b;x+=.23){let q=null;for(let i=0;i<=5;i++){const v=i/5,p=W(x,y+.02+v*.5,d-.02+.17*Math.sin(v*Math.PI));if(q)tub(q,p,.008,rc,3);q=p}}
       return}
-    const baixa=k==='p'||k==='a'||k==='c'||k==='o';if(baixa){[,,w,h]=e;y=terra(t)+.06}else{[,,y,w,h]=e;y+=ref}
+    const baixa=k==='p'||k==='a'||k==='c'||k==='o';if(baixa){[,,w,h]=e;y=terra(t)+.06}else{[,,y,w,h]=e;y+=ref}forats_(id,t,y,w,h);
     if(k==='b'||!baixa){const m=top-.45-y;if(m<.6)return;h=Math.min(h,m)}
     if(t-w/2<.12||t+w/2>F.L-.12){w=Math.min(w,2*Math.min(t,F.L-t)-.24);if(w<.4)return}
     if(k==='g'){const n=op.n,p=w/n;for(let i=0;i<n;i++){const x=t-w/2+(i+.5)*p,q=p*.74;H.push(forat(x,y,q,h,1));if(op.barana===2){fons(x,y,q,h,1,'o',{},sd+i);caixa(x-q/2,x+q/2,y+.75,y+.88,-.2,.05,'#8d8575');for(let v=x-q/2+.1;v<x+q/2;v+=.19)geo(new T.CylinderGeometry(.055,.055,.72,6),'obra','#8d8575',mou(...W(v,y+.4,-.08)));continue}if(op.barana){fons(x,y,q,h,1,'o',{},sd+i);if(op.marcA)dovelles(x,y,q,h,.24,3);const fe='#2a2826';for(const v of[.06,.98])caixa(x-q/2,x+q/2,y+v,y+v+.03,-.1,-.07,fe);for(let v=x-q/2+.06;v<x+q/2;v+=.11)caixa(v-.007,v+.007,y+.06,y+1,-.09,-.076,fe);continue}fons(x,y,q,h,1,'f',{testos:op.testos,obert:1},sd+i);caixa(x-q/2-.06,x+q/2+.06,y-.09,y,0,.07,pedra(sd+i))}return}

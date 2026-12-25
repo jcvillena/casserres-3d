@@ -10,7 +10,7 @@ let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'h
 const FICH={terreno:['terreno.json',906e3],edificios:['edificios.json',482e3],calles:['calles.json',410e3],zonas:['zonas.json',496e3],near:['near.jpg',192e3],mid:['mid.jpg',1000e3],far:['far.jpg',283e3],pedra1:['pedra1.jpg',220e3],pedra2:['pedra2.jpg',90e3],lloses:['lloses.jpg',200e3],banderes:['banderes.jpg',35e3]},D={},img={};
 let leido=0;const total=Object.values(FICH).reduce((s,f)=>s+f[1],0);
 try{await Promise.all(Object.entries(FICH).map(async([k,[f]])=>{
-  const r=await fetch(f+'?v=11');if(!r.ok)throw Error(f);const tr=[];
+  const r=await fetch(f+'?v=12');if(!r.ok)throw Error(f);const tr=[];
   if(r.body){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;tr.push(value);leido+=value.length;$('pr').value=Math.min(.8,leido/total*.8);$('pt').textContent=`Carregant el poble, ${(leido/1e6).toFixed(1).replace('.',',')} MB`}}else tr.push(await r.arrayBuffer());
   const b=new Blob(tr,{type:f.endsWith('jpg')?'image/jpeg':'application/json'});
   if(f.endsWith('jpg')){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();img[k]=i}else D[k]=JSON.parse(await b.text());
@@ -25,7 +25,7 @@ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpd
 Mundo.prepara(D.terreno);
 await fase('Pintant el terreny i els carrers',.84);const terra=Mundo.terreno(D,img,cap);E.add(terra);
 await fase('Aixecant els edificis',.9);Mundo.carrer.prepara(D);E.add(Mundo.edificios(D));E.add(Mundo.carrer.malla(img,cap),Mundo.parc.malla(img,cap,terra.children[0].material,D.terreno.levels[0].half));
-await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina(flojo));
+await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina(flojo),Mundo.vegetacio(D,flojo));
 E.fog=new T.FogExp2(0xffffff,2.9e-5);
 const sol=new T.DirectionalLight(0xffffff,3),cieloL=new T.HemisphereLight(0xffffff,0x8a7a60,1);sol.castShadow=true;sol.shadow.mapSize.setScalar(flojo?2048:4096);sol.shadow.normalBias=.35;sol.shadow.bias=-.0004;E.add(sol,sol.target,cieloL);
 const uC={cen:{value:new T.Color()},hor:{value:new T.Color()},hal:{value:new T.Color()},sol:{value:V(0,1,0)},n:{value:0}};
@@ -47,7 +47,7 @@ let hora=19;const dirSol=V(0,1,0);
 const mez=(o,tabla,e)=>{let i=0;while(i<tabla.length-2&&e>tabla[i+1][0])i++;const[a,b]=[tabla[i],tabla[i+1]],t=clamp((e-a[0])/(b[0]-a[0]),0,1);return o.set(a[1]).lerp(new T.Color(b[1]),t)};
 function ponHora(h){hora=h;const la=42.013*Math.PI/180,de=23.38*Math.PI/180,H=(h-2+1.8435/15-12-.01)*15*Math.PI/180;
   const se=Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(H),e=Math.asin(se),es=-Math.cos(de)*Math.sin(H),no=Math.cos(la)*Math.sin(de)-Math.sin(la)*Math.cos(de)*Math.cos(H),g=e*180/Math.PI;
-  uC.sol.value.set(es,se,-no);const n=1-T.MathUtils.smoothstep(g,-9,1);uC.n.value=n;Mundo.uNoche.value=n;Mundo.carrer.nit(n);Mundo.parc.nit(n);Mundo.alzinaNit(n);
+  uC.sol.value.set(es,se,-no);const n=1-T.MathUtils.smoothstep(g,-9,1);uC.n.value=n;Mundo.uNoche.value=n;Mundo.carrer.nit(n);Mundo.parc.nit(n);Mundo.alzinaNit(n);Mundo.vegNit(n);
   mez(uC.cen.value,[[-12,'#050a1c'],[-4,'#1c2b57'],[4,'#3f66a4'],[20,'#3573c4'],[60,'#2b6ac2']],g);mez(uC.hor.value,[[-12,'#0d1530'],[-5,'#5b4a6b'],[1,'#e79a6b'],[10,'#e3cdb2'],[25,'#bcd3e6'],[60,'#b5d0e8']],g);mez(uC.hal.value,[[-12,'#000000'],[-5,'#8a3c30'],[2,'#ff9a50'],[15,'#ffd9a0'],[50,'#ffffff']],g);
   E.fog.color.copy(uC.hor.value);
   if(g>-1){dirSol.set(es,Math.max(se,.03),-no).normalize();mez(sol.color,[[-1,'#ff6a30'],[4,'#ffa066'],[14,'#ffd7a6'],[35,'#fff3e0'],[60,'#ffffff']],g);sol.intensity=3.3*T.MathUtils.smoothstep(g,-1,9)+.001}
