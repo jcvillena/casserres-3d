@@ -1,5 +1,5 @@
 // Guarda el joc al mòbil: la pàgina, sempre la més nova si hi ha xarxa; dibuixos i detector, del que ja s'ha baixat
-const C='encantats-5138a54b',G='encantats-gros-1',BASE=['./','bestiari.js?v=8a8a285b','fredoka-500.woff2','fredoka-600.woff2','../app.webmanifest','icona-192.png'];
+const C='encantats-42dd5168',G='encantats-gros-1',BASE=['./','bestiari.js?v=2782f182','fredoka-500.woff2','fredoka-600.woff2','../app.webmanifest','icona-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('encantats-')&&x!==C&&x!==G).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||/(versio\.txt|fets\.json)$/.test(u.pathname))return;
