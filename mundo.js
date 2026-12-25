@@ -169,12 +169,12 @@ Mundo.edificios=D=>{
     const cp=new T.Color(piedra?PIEDRA[r2*3|0]:b.k===2?['#d9d2c2','#c9c3b6','#d8cdb4','#bfb6a4'][r2*4|0]:PARED[r2*PARED.length|0]).multiplyScalar(.9+.15*r);
     const ct=new T.Color(b.k===2?METAL[r*METAL.length|0]:TEJA[r2*7.3%1*TEJA.length|0]);
     if(b.k===2&&b.f>1&&A<900)b.k=0;
-    const tp=b.k===3?TIPO.iglesia:b.k===2?TIPO.nave:TIPO.pared,plano=b.k===1||(b.k===0&&A>420&&r<.6);
+    const tp=b.k===3?TIPO.iglesia:b.k===2?TIPO.nave:TIPO.pared,plano=b.k===1||(!b.teules&&b.k===0&&A>420&&r<.6);
     const a=angels?.278:b.a,dn=[-Math.sin(a),Math.cos(a)],S=p=>p[0]*dn[0]+p[1]*dn[1],ss=P.map(S),s0=Math.min(...ss),s1=Math.max(...ss),mid=(s0+s1)/2,hw=(s1-s0)/2;
     const sube=plano?0:Math.min(hw*({2:.14,3:.42}[b.k]||.3),b.k===2?2.4:b.k===3?4.5:2.7),RY=p=>y1+sube*(1-Math.abs(S(p)-mid)/hw);
     b.ytop=y1+sube;
     const alto=(b.h/3)|0||1,sd=.02+.96*r2+(piedra&&b.k!==3?1:0);
-    P.forEach((p,i)=>{const q=P[(i+1)%P.length],len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.05)return;
+    P.forEach((p,i)=>{const q=P[(i+1)%P.length],len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.05||b.major&&b.major.has(i))return;
       const N=[(q[1]-p[1])/len,0,-(q[0]-p[0])/len],nb=len<1.7?0:Math.max(1,Math.round(len/3.3)),wsd=(sd|0)+((sd%1)*.97+.001),u=t=>nb?t*nb*.9999+(b.k===0?0:0):-1-t*len/3.2;
       const cortes=[0,1];if(!plano){const da=S(p)-mid,db=S(q)-mid;if(da*db<0)cortes.splice(1,0,da/(da-db))}
       for(let k=0;k<cortes.length-1;k++){const A_=cortes[k],B_=cortes[k+1],pa=[lerp(p[0],q[0],A_),lerp(p[1],q[1],A_)],pb=[lerp(p[0],q[0],B_),lerp(p[1],q[1],B_)],ya=plano?y1+.5:RY(pa),yb=plano?y1+.5:RY(pb),y0=g0-.6;
