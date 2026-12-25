@@ -11,7 +11,7 @@ export const gent=async(font,brut)=>{const m=await prepara(),W=font.videoWidth||
  await tros(3,2);R.cotxes=V;R.cares=[];if(!brut)try{R.cares=await cares(font);for(const c of R.cares)if(!R.some(p=>c.x+c.w/2>p.x&&c.x+c.w/2<p.x+p.w&&c.y+c.h/2>p.y&&c.y+c.h/2<p.y+p.h))R.push({x:c.x,y:c.y,w:c.w,h:c.h,s:c.s})}catch{}return R};
 
 // Cares de prop, amb la posició dels ulls: {x,y,w,h,s,ulls:[[x,y],[x,y]]} en píxels, d'esquerra a dreta de la foto.
-let motorC=null;const preparaC=()=>motorC??=(async()=>{const{FilesetResolver:F,FaceDetector:O}=await import('./vision_bundle.mjs');const f=await F.forVisionTasks(new URL('.',import.meta.url).href.replace(/\/$/,''));
+let motorC=null;export const preparaC=()=>motorC??=(async()=>{const{FilesetResolver:F,FaceDetector:O}=await import('./vision_bundle.mjs');const f=await F.forVisionTasks(new URL('.',import.meta.url).href.replace(/\/$/,''));
  return O.createFromOptions(f,{baseOptions:{modelAssetPath:new URL('cara.tflite',import.meta.url).href,delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.6})})().catch(e=>{motorC=null;throw e});
 export const cares=async font=>{const m=await preparaC(),W=font.width,H=font.height,c=document.createElement('canvas'),k=Math.max(1,Math.max(W,H)/1280);c.width=W/k;c.height=H/k;c.getContext('2d').drawImage(font,0,0,c.width,c.height);
  return m.detect(c).detections.map(d=>{const b=d.boundingBox;return{x:b.originX*k,y:b.originY*k,w:b.width*k,h:b.height*k,s:d.categories[0].score,ulls:d.keypoints.slice(0,2).map(p=>[p.x*W,p.y*H]).sort((a,b)=>a[0]-b[0])}}).sort((a,b)=>b.w-a.w).slice(0,4)};
