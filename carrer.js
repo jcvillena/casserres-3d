@@ -76,6 +76,8 @@ Object.assign(PLACA,{
  485:{h:7.3,m:1,tint:'#fff0da',baix:['#a99a83',.99],em:[[-184,149.2,[['p',.33,1,2.1,{c:'#6d6156',net:1}],['p',.85,1,2.1,{c:'#5a4433',net:1}],['p',.3,.01,.01],['f',.25,2.95,1.6,2,{net:1}],['f',.68,2.95,1.4,2,{net:1}],['w',.38,6,1.7,.75,{c:'#7a4c2c',s:0,n:3}],['w',.74,6,.9,.75,{c:'#7a4c2c',s:0,n:2}]]],
    [-189.2,153.9,[['f',.14,2.3,.8,1.1,{marc:1}],['f',.14,4.9,.8,1.1,{marc:1}],['f',.42,2.8,.8,1.1,{marc:1}],['f',.42,5.2,.8,1.1,{marc:1}],['w',.76,2.4,1.7,1.35,{c:'#4a3323',s:0,n:3}],['w',.74,5,1.1,1.2,{c:'#4a3323',s:0,n:2}]]]],porxo:1},
 });
+// cases que l'agent ha tret de les fotos de la bústia (cases.js, només dades)
+Object.assign(PLACA,window.CASES_FOTO||{});const EXTRA=Object.keys(window.CASES_FOTO||{}).map(Number);
 PLACA[479].sensePeu=4;PLACA[479].e[4]=[['a',.62,1.75,2.95,{c:'#6b3f22'}],['f',.86,1.3,1.2,1.9,{reixa:1,net:1}],['f',.36,1.2,.8,1.7,{net:1}],['f',.2,7.35,1.8,1.1,{pers:1}],['f',.5,7.35,2.4,1.1,{pers:1}],['f',.8,7.35,2.4,1.1,{pers:1}]];
 // costats llisos dels blocs de pisos: una filera de finestres per planta
 function pisos(L,h){const o=[],n=Math.max(1,Math.floor((L-1)/3.2));for(let y=4.2;y+1.6<h;y+=2.9)for(let i=0;i<n;i++)o.push(['w',(i+.5)/n,y,1.2,1.2,{s:(i+y*3|0)%3*.45}]);return o}
@@ -90,8 +92,8 @@ function inventa(L,h,id){ // cases que no surten a les fotos
 let cases=[],D0;
 const info=(x,n)=>{const c=eix(x,n);return c};
 Mundo.carrer={eix,dins:(x,n)=>{const e=eix(x,n);return e.d<6&&e.s>S0&&e.s<S1},faroles:[],
-prepara(D){for(const i of CASES_CREU){D.edificios[i].pedra=1;D.edificios[i].h=8.6}D0=D;cases=[];const prop=[];
-  D.edificios.forEach((b,id)=>{{const x=b.p[0]/10,n=b.p[1]/10;if(eix(x,n).d>75&&!(x>-175&&x<-85&&n>15&&n<130))return}let P=[];for(let i=0;i<b.p.length;i+=2)P.push([b.p[i]/10,b.p[i+1]/10]);let A=0;P.forEach((a,i)=>{const c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]});if(A<0)P.reverse();prop.push({b,id,P})});
+prepara(D){for(const i of CASES_CREU){D.edificios[i].pedra=1;D.edificios[i].h=8.6}D0=D;cases=[];const prop=[],PROP=EXTRA.map(i=>[D.edificios[i].p[0]/10,D.edificios[i].p[1]/10]);
+  D.edificios.forEach((b,id)=>{{const x=b.p[0]/10,n=b.p[1]/10;if(!PLACA[id]&&!PROP.some(p=>Math.hypot(p[0]-x,p[1]-n)<45)&&eix(x,n).d>75&&!(x>-175&&x<-85&&n>15&&n<130))return}let P=[];for(let i=0;i<b.p.length;i+=2)P.push([b.p[i]/10,b.p[i+1]/10]);let A=0;P.forEach((a,i)=>{const c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]});if(A<0)P.reverse();prop.push({b,id,P})});
   this.prop=prop;this.a=(x,n)=>prop.find(q=>Mundo.dentroP(q.P,x,n));
   for(const q of prop){const E=[];q.P.forEach((a,i)=>{const c=q.P[(i+1)%q.P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)return;const N=[(c[1]-a[1])/L,-(c[0]-a[0])/L],mx=(a[0]+c[0])/2,mn=(a[1]+c[1])/2,e=eix(mx,mn);
       E.push({i,a,c,L,N,e,mitgera:[.2,.5,.8].every(t=>this.a(lerp(a[0],c[0],t)+N[0]*.4,lerp(a[1],c[1],t)+N[1]*.4))})});
