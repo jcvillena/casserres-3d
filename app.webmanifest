@@ -2,17 +2,29 @@
  "id": "/casserres-3d/",
  "name": "Casserres en 3D",
  "short_name": "Casserres 3D",
- "description": "El poble de Casserres en 3D i el joc Encantats, per buscar pels carrers els personatges de les llegendes i de les festes.",
+ "description": "El poble de Casserres en 3D, per recórrer-lo des de l'aire, a peu o amb dron.",
  "lang": "ca",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#1f45a8",
  "theme_color": "#1f45a8",
- "shortcuts": [{"name": "Juga a Encantats", "short_name": "Encantats", "url": "encantats/", "icons": [{"src": "encantats/icona-192.png", "sizes": "192x192", "type": "image/png"}]}],
  "icons": [
-  {"src": "encantats/icona-192.png", "sizes": "192x192", "type": "image/png"},
-  {"src": "encantats/icona-512.png", "sizes": "512x512", "type": "image/png"},
-  {"src": "encantats/icona-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  {
+   "src": "encantats/icona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "encantats/icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "encantats/icona-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
  ]
 }
