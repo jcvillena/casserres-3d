@@ -7,7 +7,7 @@ if(!window.THREE)return fallo('No s\'ha pogut carregar el motor 3D. Comprova la 
 let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'})}catch(e){return fallo('Aquest navegador no té activat WebGL, que cal per veure el poble en 3D.')}
 
 // ---------- carga con progreso real ----------
-const FICH={terreno:['terreno.json',474e3],edificios:['edificios.json',482e3],calles:['calles.json',410e3],zonas:['zonas.json',496e3],near:['near.jpg',192e3],mid:['mid.jpg',1000e3],far:['far.jpg',415e3]},D={},img={};
+const FICH={terreno:['terreno.json',906e3],edificios:['edificios.json',482e3],calles:['calles.json',410e3],zonas:['zonas.json',496e3],near:['near.jpg',192e3],mid:['mid.jpg',1000e3],far:['far.jpg',415e3]},D={},img={};
 let leido=0;const total=Object.values(FICH).reduce((s,f)=>s+f[1],0);
 try{await Promise.all(Object.entries(FICH).map(async([k,[f]])=>{
   const r=await fetch(f);if(!r.ok)throw Error(f);const tr=[];
@@ -25,7 +25,7 @@ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpd
 Mundo.prepara(D.terreno);
 await fase('Pintant el terreny i els carrers',.84);E.add(Mundo.terreno(D,img,cap));
 await fase('Aixecant els edificis',.9);E.add(Mundo.edificios(D));
-await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque);
+await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina());
 E.fog=new T.FogExp2(0xffffff,2.9e-5);
 const sol=new T.DirectionalLight(0xffffff,3),cieloL=new T.HemisphereLight(0xffffff,0x8a7a60,1);sol.castShadow=true;sol.shadow.mapSize.setScalar(flojo?2048:4096);sol.shadow.normalBias=.35;sol.shadow.bias=-.0004;E.add(sol,sol.target,cieloL);
 const uC={cen:{value:new T.Color()},hor:{value:new T.Color()},hal:{value:new T.Color()},sol:{value:V(0,1,0)},n:{value:0}};
@@ -65,16 +65,16 @@ function calle(x,n,f,mx){let m=mx,o=null;for(const s of seg){if(Math.min(s[0],s[
 
 // ---------- lugares ----------
 // [nombre, este, norte, qué es, distancia, rumbo de la cámara en grados]
-const LUG=[['Mare de Déu dels Àngels',-99,99,'Església parroquial',130,75],['Plaça de Santa Maria',-150,62,'Plaça',150,20],["Plaça de l'Ajuntament",-192,130,'Plaça',140,40],["Ermita de l'Antiguitat",53,281,'Ermita',130,330],['Cementiri',76,300,'Cementiri',200,350],['Parc dels Avets',-172,287,'Parc',220,350],['Escola Princesa Làscaris',-90,-77,'Escola',200,20],['Pavelló municipal',-95,-140,'Pavelló',200,20],['Camp de futbol',-942,-5,'Camp de futbol',300,60],['Les Tres Creus',-150,435,'Indret',220,340],['Sant Pau de Casserres',-68,1626,'Església romànica, segle XII',150,330],['Alzina dels Colls',-741,-882,'Arbre singular',180,30],['El Guixaró',3577,-1813,'Colònia tèxtil',650,30],['Gironella',3233,2306,'Poble veí',1100,20]];
+const LUG=[['Mare de Déu dels Àngels',-99,99,'Església parroquial',130,75],['Plaça de Santa Maria',-150,62,'Plaça',150,20],["Plaça de l'Ajuntament",-192,130,'Plaça',140,40],["Ermita de l'Antiguitat",53,281,'Ermita',130,330],['Cementiri',76,300,'Cementiri',200,350],['Parc dels Avets',-172,287,'Parc',220,350],['Escola Princesa Làscaris',-90,-77,'Escola',200,20],['Pavelló municipal',-95,-140,'Pavelló',200,20],['Camp de futbol',-942,-5,'Camp de futbol',300,60],['Les Tres Creus',-150,435,'Indret',220,340],['Sant Pau de Casserres',-68,1626,'Església romànica, segle XII',150,330],['Alzina dels Colls',-741,-882,'Arbre monumental',95,30,"Alzina de 16,5 m d'alçada, amb una capçada de 28,6 m de diàmetre i 3,80 m de volt de canó."],['El Guixaró',3577,-1813,'Colònia tèxtil',650,30],['Gironella',3233,2306,'Poble veí',1100,20]];
 for(const l of LUG){const b=D.edificios.find(b=>b.n&&(b.n===l[0]||l[0].includes('Antiguitat')&&b.n.includes('Antiguitat')));if(b){l[1]=b.torre?b.torre[0]:b.cx;l[2]=b.torre?b.torre[1]:b.cn;l.b=b}}
 const VIS=[['Tot el poble','Vista general des del sud',()=>aire(-60,20,900,8,62)],['El poble i els Pirineus','Amb el relleu real al fons',()=>aire(-120,330,1050,-12,80)],['Nucli antic','Els carrers més antics, des de l\'aire',()=>aire(-110,140,260,-30,58)],['Passeig per la Plaça de Santa Maria','A peu',()=>pie(-150,60,.9)]];
-const etq=[...LUG.map(l=>({t:l[0],p:V(l[1],(l.b?l.b.ytop:Mundo.suelo(l[1],l[2])+6)+1,-l[2]),max:l[4]>600?9000:3200,min:0}))];
+const etq=[...LUG.map(l=>({t:l[0],p:V(l[1],(l.b?l.b.ytop:Mundo.suelo(l[1],l[2])+(l[6]?17:6))+1,-l[2]),max:l[4]>600?9000:3200,min:0}))];
 for(const[t,lo,la,h]of[['Pedraforca',1.7028,42.2397,2506]]){const x=(lo-1.8435)*D.terreno.k[0],n=(la-42.013)*D.terreno.k[1];etq.push({t:t+', 2.506 m',p:V(x,h-600-(x*x+n*n)/1.464e7+30,-n),max:90000,min:15000})}
 for(const e of etq){e.el=document.createElement('span');e.el.textContent=e.t;$('rot').append(e.el)}
 const calles=new Map();for(const r of D.calles)if(r.n&&r.c[0]!=='~'){const m=(r.p.length/4|0)*2,x=r.p[m]/10,n=r.p[m+1]/10,c=calles.get(r.n),d=Math.hypot(x+60,n-20);if(!c||d<c.d)calles.set(r.n,{x,n,d})}
 const llano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function lista(){const q=llano($('busca').value.trim()),o=[];
-  for(const[t,s,f]of VIS)o.push([t,s,f]);for(const l of LUG)o.push([l[0],l[3],()=>{aire(l[1],l[2],l[4],l[5],62);ficha(l[0],l[3]+(l.b?'. '+describe(l.b):''))}]);
+  for(const[t,s,f]of VIS)o.push([t,s,f]);for(const l of LUG)o.push([l[0],l[3],()=>{aire(l[1],l[2],l[4],l[5],62);ficha(l[0],l[6]||l[3]+(l.b?'. '+describe(l.b):''))}]);
   for(const b of D.edificios)if(q&&b.n&&!LUG.some(l=>l.b===b))o.push([b.n,'Edifici',()=>{aire(b.cx,b.cn,150,0,58);ficha(b.n,describe(b))}]);
   if(q)for(const[t,c]of[...calles].sort((a,b)=>a[1].d-b[1].d))o.push([t,c.d<1000?'Carrer de Casserres':'Via dels voltants',()=>pie(c.x,c.n)]);
   const r=o.filter(e=>llano(e[0]).includes(q)).slice(0,40);$('res').replaceChildren(...(r.length?r.map(([t,s,f])=>{const b=document.createElement('button'),m=document.createElement('small');b.textContent=t;m.textContent=s;b.append(m);b.onclick=()=>{if(innerWidth<900)abre(false);f()};return b}):[Object.assign(document.createElement('p'),{textContent:'No hi ha cap carrer ni cap lloc amb aquest nom.'})]))}

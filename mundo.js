@@ -58,6 +58,7 @@ function pinta(img,imgHalf,half,px,D,nivel){
   for(const z of Z){if(/water|pond|river|reservoir/.test(z.t))zona(z,'#40645f');if(z.t==='swimming_pool'&&nivel<2)zona(z,'#4fb6d6')}
   const linea=(r,w,col)=>{g.beginPath();cam(r.p);g.lineWidth=w;g.strokeStyle=col;g.stroke()};
   for(const r of R)if(r.c[0]==='~'&&nivel<2)linea(r,r.c==='~river'?8:1.6,'#4c6a5c');
+  if(nivel===1){const a=Mundo.ALZINA,q=g.createRadialGradient(a.x,a.n,5,a.x,a.n,a.copa*.56);q.addColorStop(0,'#5a4531');q.addColorStop(.8,'#64503ae0');q.addColorStop(1,'#64503a00');g.fillStyle=q;g.fillRect(a.x-17,a.n-17,34,34)}
   const min=nivel===2?9:0;
   if(nivel===0){ // sombra de contacto bajo los edificios
     g.save();g.globalAlpha=.16;for(const w of[5,3,1.4]){g.beginPath();for(const b of D.edificios)if(vis(b.p))cam(b.p,1);g.lineWidth=w;g.strokeStyle='#2a2018';g.stroke()}g.restore();
@@ -212,6 +213,21 @@ function geoArbol(fino,pino){
   else{bola(3,.85,0,5,0);if(fino){bola(2,.8,1.6,4.4,.8);bola(2.1,.8,-1.3,5.6,-1)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g;
 }
+// Alzina dels Colls: 16,5 m de alto, 28,6 m de copa y 3,80 m de perímetro de tronco
+Mundo.ALZINA={x:-741,n:-882,alto:16.5,copa:28.6};
+Mundo.alzina=()=>{
+  const{x,n,alto,copa}=Mundo.ALZINA,P=[],N=[],C=[],R=copa/2,c=new T.Color();
+  const add=(g,col,m)=>{if(m)g.applyMatrix4(m);g=g.index?g.toNonIndexed():g;const p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++){const y=p.getY(i),k=col==='h'?.55+.6*clamp(y/alto,0,1):1;c.set(col==='h'?'#586a38':'#6d5a48').multiplyScalar(k);P.push(p.getX(i),y,p.getZ(i));N.push(q.getX(i),q.getY(i),q.getZ(i));C.push(c.r,c.g,c.b)}};
+  const rama=(a,b,r0,r1)=>{const d=b.clone().sub(a),L=d.length(),m=new T.Matrix4().compose(a.clone().addScaledVector(d,.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()),new T.Vector3(1,1,1));add(new T.CylinderGeometry(r1,r0,L*1.04,10,1,true),'t',m)};
+  const V=(a,b,d)=>new T.Vector3(a,b,d);rama(V(0,-.6,0),V(.15,2.6,0),.72,.58);
+  for(let i=0;i<9;i++){const a=i*.698+hash(i)*.4,r=R*(.36+.12*hash(i+9)),m=V(Math.cos(a)*r,5+1.6*hash(i+3),Math.sin(a)*r);rama(V(.15,2.4,0),m,.34,.2);for(const s of[-.32,.32])rama(m,V(Math.cos(a+s)*R*.76,6.4+1.4*hash(i+s),Math.sin(a+s)*R*.76),.19,.07)}
+  rama(V(.15,2.4,0),V(-.4,10,.3),.42,.14);
+  // copa: masas de follaje repartidas sobre una cúpula ancha
+  const hoja=(px,py,pz,r)=>{const g=new T.IcosahedronGeometry(r,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),d=p.getZ(i),k=1+.13*Math.sin(a*2.3+px)*Math.cos(b*2.9+py)*Math.sin(d*2.1+pz)+.1*(hash(Math.round(a*40)*3+Math.round(b*40)*7+Math.round(d*40)*13)-.5);p.setXYZ(i,a*k+px,Math.min(alto,b*k*.78+py),d*k+pz)}g.computeVertexNormals();add(g,'h')};
+  for(const[nn,rr,h,r]of[[17,.8,6.1,2.75],[13,.66,8.6,3.4],[9,.42,11,3.6],[4,.17,13.1,3.6]])for(let i=0;i<nn;i++){const a=(i+hash(i+nn)*.45)*2*Math.PI/nn;hoja(Math.cos(a)*R*rr,h+(hash(i*2+nn)-.5)*1.1,Math.sin(a)*R*rr,r*(.92+.16*hash(i+nn*3)))}
+  const g=new T.BufferGeometry();for(const[k,a]of[['position',P],['normal',N],['color',C]])g.setAttribute(k,new T.Float32BufferAttribute(a,3));
+  const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));m.position.set(x,Mundo.suelo(x,n),-n);m.castShadow=m.receiveShadow=true;return m;
+};
 Mundo.arboles=frac=>{
   const q=Mundo.arbolesXY,m=(q.length/2*frac)|0,celdas=new Map(),mat=new T.MeshLambertMaterial({vertexColors:true}),GEO=[[geoArbol(false,true),geoArbol(true,true)],[geoArbol(false,false),geoArbol(true,false)]];
   for(let i=0;i<m;i++){const x=q[2*i]/10,n=q[2*i+1]/10,e=hash(i*3.3)<.7?0:1,k=Math.floor(x/375)+','+Math.floor(n/375)+','+e;(celdas.get(k)||celdas.set(k,[]).get(k)).push(x,n,i)}

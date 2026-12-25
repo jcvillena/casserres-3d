@@ -5,7 +5,8 @@ Visor 3D navegable del poble de Casserres (Berguedà). És una web estàtica: `i
 ## Fonts de dades
 
 - Edificis, carrers, boscos i noms: [Overture Maps](https://overturemaps.org), versió 2026-12-16. Inclou dades de l'Instituto Geográfico Nacional, © els col·laboradors d'[OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) i Microsoft.
-- Relleu: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) a AWS.
+- Relleu: Model digital del terreny de l'[Instituto Geográfico Nacional](https://www.scne.es/) (CC BY 4.0 scne.es) fins a 9 km i [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) a AWS per al fons.
+- Alzina dels Colls: mides de [Plantipodes](https://plantipodes-am.cat/especies/alzines-records.pdf).
 - Color del terreny: conté dades modificades de Copernicus Sentinel (2026).
 
 Les façanes, els colors, les teulades, els arbres i els fanals són una recreació.
