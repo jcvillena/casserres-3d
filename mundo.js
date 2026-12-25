@@ -22,7 +22,7 @@ Mundo.prepara=meta=>{
     return{...l,a}});
   for(let q=L.length-2;q>=0;q--){const l=L[q],o=L[q+1],c=6; // los bordes encajan con el nivel exterior
     for(let j=0;j<l.n;j++)for(let i=0;i<l.n;i++){const d=Math.min(i,j,l.n-1-i,l.n-1-j);if(d<c){const k=j*l.n+i;l.a[k]=lerp(muestra(o,-l.half+i*l.step,l.half-j*l.step),l.a[k],d/c)}}}
-  Mundo.arbolesXY=b64i16(meta.trees);
+  Mundo.arbolesXY=b64i16(meta.trees);Mundo.parc.terra(L,muestra);
 };
 function malla(l,dentro,mat){
   const n=l.n,P=new Float32Array(n*n*3),N=new Float32Array(n*n*3),U=new Float32Array(n*n*2),I=[];
@@ -230,7 +230,7 @@ Mundo.alzina=()=>{
 };
 Mundo.arboles=frac=>{
   const q=Mundo.arbolesXY,m=(q.length/2*frac)|0,celdas=new Map(),mat=new T.MeshLambertMaterial({vertexColors:true}),GEO=[[geoArbol(false,true),geoArbol(true,true)],[geoArbol(false,false),geoArbol(true,false)]];
-  for(let i=0;i<m;i++){const x=q[2*i]/10,n=q[2*i+1]/10,e=hash(i*3.3)<.7?0:1,k=Math.floor(x/375)+','+Math.floor(n/375)+','+e;(celdas.get(k)||celdas.set(k,[]).get(k)).push(x,n,i)}
+  for(let i=0;i<m;i++){const x=q[2*i]/10,n=q[2*i+1]/10;if(Mundo.parc.dins(x,n))continue;const e=hash(i*3.3)<.7?0:1,k=Math.floor(x/375)+','+Math.floor(n/375)+','+e;(celdas.get(k)||celdas.set(k,[]).get(k)).push(x,n,i)}
   const g=new T.Group(),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),c=new T.Color();
   for(const[k,a]of celdas){const e=+k.split(',')[2],I=new T.InstancedMesh(GEO[e][0],mat,a.length/3);
     for(let i=0;i<a.length/3;i++){const[x,n,id]=[a[3*i],a[3*i+1],a[3*i+2]],s=.75+hash(id)*.65;E.set(0,hash(id+.5)*6.28,0);M.compose(new T.Vector3(x,Mundo.suelo(x,n)-.2,-n),Q.setFromEuler(E),new T.Vector3(s*1.05,s*(.9+.35*hash(id+.2)),s*1.05));I.setMatrixAt(i,M);

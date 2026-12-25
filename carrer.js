@@ -125,7 +125,7 @@ malla(img,cap){
     }}
   // ---------- banderes de banda a banda ----------
   let nb=0;const paret=(q,s)=>{for(let d=.8;d<6;d+=.1){const x=q.x-q.dn*s*d,n=q.n+q.dx*s*d;if(this.a(x,n))return[x,n]}return null};
-  for(let s=88;s<123;s+=5.6){const q=en(s),a=paret(q,1),b=paret(q,-1);if(!a||!b)continue;const y=S(q.x,q.n)+4.75,L=Math.hypot(b[0]-a[0],b[1]-a[1]);teranyina(a,b,y,.12,'#d5d2ca',.008);const N=[q.dx,0,-q.dn];
+  for(let s=96;s<124;s+=5.2){const q=en(s),a=paret(q,1),b=paret(q,-1);if(!a||!b)continue;const y=S(q.x,q.n)+4.75,L=Math.hypot(b[0]-a[0],b[1]-a[1]);teranyina(a,b,y,.12,'#d5d2ca',.008);const N=[q.dx,0,-q.dn];
     for(const u of L>3.3?[.29,.71]:[.5]){const esc=nb++%2,w=.9,h=esc?1.65:1.35,ux=(b[0]-a[0])/L,un=(b[1]-a[1])/L,cx=lerp(a[0],b[0],u),cn=lerp(a[1],b[1],u),y1=y-Math.sin(Math.PI*u)*.12-.01,G=(i,j)=>{const t=(i/6-.5)*w,v=j/8,o=Math.sin(i*1.25+nb)*.045*(.25+v)+v*.12*Math.sin(nb*2.1);return[cx+ux*t+q.dx*o,y1-v*h,-(cn+un*t+q.dn*o)]},U=(i,j)=>[(esc?.005:.505)+i/6*.49,1-j/8];
       for(let i=0;i<6;i++)for(let j=0;j<8;j++){const k=Math.cos(i*1.25+nb)*.3;const n=new T.Vector3(N[0]+ux*k,0,N[2]-un*k).normalize().toArray();quad('ban',[G(i,j+1),G(i+1,j+1),G(i+1,j),G(i,j)],n,[U(i,j+1),U(i+1,j+1),U(i+1,j),U(i,j)],[1,1,1])}}}
   // ---------- paviment de lloses ----------
