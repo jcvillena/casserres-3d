@@ -1,0 +1,2 @@
+Detector de persones: MediaPipe Tasks Vision 0.10.14 i model EfficientDet-Lite2 (Google), llicencia Apache 2.0.
+Tot funciona dins del navegador; les fotos no s'envien.
