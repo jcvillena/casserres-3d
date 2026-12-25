@@ -238,6 +238,8 @@ $('baixa').onclick=async()=>{const L=await pendents();$('baixa').disabled=true;f
 pendents();
 // enllaç directe a una foto: #carrer-major.3
 const deEnllac=()=>{const m=location.hash.slice(1).match(/^([\w-]+)\.(\d+)$/),t=m&&T.find(t=>t.id===m[1]);if(t&&m[2]>=1&&m[2]<=N(t)){obre(t);guia(t,m[2]-1)}};setTimeout(deEnllac);addEventListener('hashchange',deEnllac);
+// si hi ha una versió més nova de la pàgina, la carrega sola
+(async()=>{try{const v=(await(await fetch('versio.txt',{cache:'no-store'})).text()).trim();if(v&&v!=='8d863e84'&&$('k').hidden&&!$('g').open&&sessionStorage.versioF!==v){sessionStorage.versioF=v;location.replace('?v='+v+location.hash)}}catch{}})();
 let llest=false;for(const t of T)fila(t);suma();const mida=new ResizeObserver(pinta);mida.observe(s);
 (async()=>{const err=()=>{if(!llest)$('av').textContent='No s\'han pogut carregar les marques. El mapa i la llista funcionen, però ara no es pot marcar.'};const tm=setTimeout(err,10000);
  try{db=PUB?local:await window.claude?.use?.('db');if(!db)return err();(PUB?Promise.resolve(magatzem):window.claude.use('assets')).then(a=>assets=a).catch(()=>{});db.collection('fotos').onSnapshot(q=>{for(const d of q.docs){const v=d.data();if(typeof v.foto==='string')fotos[d.id]=v.foto}if($('g').open&&!pujant)pintaG()},()=>{});db.collection('trams').onSnapshot(q=>{clearTimeout(tm);if(!llest&&q.metadata?.fromCache)return;for(const d of q.docs)if(!cua[d.id]&&Array.isArray(d.data().fetes))fet[d.id]=new Set(d.data().fetes);if(!llest)$('av').textContent='Les marques es desen soles.';llest=true;for(const t of T)fila(t);suma();pinta()},err)}catch{err()}})();
