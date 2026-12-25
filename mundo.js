@@ -168,18 +168,19 @@ function caja(l,cx,cn,ux,un,w,d,y0,y1,col,t=6,W){ // caja orientada; u = eje del
   P.forEach((a,i)=>{const b=P[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]),N=[(b[1]-a[1])/L,0,-(b[0]-a[0])/L],k=W||(()=>[-1,5,0,.5]);l.q([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],N,col,[k(0,0),k(L,0),k(L,y1-y0),k(0,y1-y0)],t)});
   for(const y of[y0,y1])l.q([P[0][0],y,P[0][1]],[P[1][0],y,P[1][1]],[P[2][0],y,P[2][1]],[P[3][0],y,P[3][1]],[0,y===y1?1:-1,0],col,[0,0,0,0].map(()=>[-1,5,0,.5]),t);
 }
-Mundo.edificios=D=>{
-  const lotes=new Map(),mat=matEdificio(),col=new T.Color(),[ox0,on0,ox1,on1]=Mundo.ORTO;
+Mundo.edificios=(D,nomes)=>{ // nomes: refà només el lot amb aquesta clau
+  const lotes=new Map(),mat=Mundo.matEd||(Mundo.matEd=matEdificio()),col=new T.Color(),[ox0,on0,ox1,on1]=Mundo.ORTO;
   D.edificios.forEach((b,id)=>{
+    if(nomes&&b.lot!==nomes)return;if(b.k0===undefined)b.k0=b.k;b.k=b.k0;
     let P=[];for(let i=0;i<b.p.length;i+=2)P.push([b.p[i]/10,b.p[i+1]/10]);
     let A=0;P.forEach((a,i)=>{const c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]});if(A<0)P.reverse();A=Math.abs(A/2);
     const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cn=P.reduce((s,p)=>s+p[1],0)/P.length;
     const G=P.map(p=>Mundo.suelo(...p)),g0=Math.min(...G),g1=Math.max(...G),base=g0+Math.min(g1-g0,2.5)*.5,y1=Math.max(base+b.h,g1+2.2);
     b.P=P;b.cx=cx;b.cn=cn;b.base=base;b.y1=y1;b.area=A;b.id=id;b.x0=Math.min(...P.map(p=>p[0]));b.x1=Math.max(...P.map(p=>p[0]));b.n0=Math.min(...P.map(p=>p[1]));b.n1=Math.max(...P.map(p=>p[1]));
-    const key=Math.floor(cx/500)+','+Math.floor(cn/500);let l=lotes.get(key);if(!l)lotes.set(key,l=new Lote());
+    const key=Math.floor(cx/500)+','+Math.floor(cn/500);b.lot=key;let l=lotes.get(key);if(!l)lotes.set(key,l=new Lote());
     const r=hash(id+1),r2=hash(id*1.7+3),angels=b.n.includes('dels Àngels');
-    const viejo=cx>-240&&cx<20&&cn>40&&cn<260||b.k!==2&&/farm/.test(b.c),piedra=b.k===3||b.pedra||viejo&&r<.45||Math.abs(cx)>900&&cx<2500&&r<.4;
-    const cp=new T.Color(piedra?PIEDRA[r2*3|0]:b.k===2?['#d9d2c2','#c9c3b6','#d8cdb4','#bfb6a4'][r2*4|0]:PARED[r2*PARED.length|0]).multiplyScalar(.9+.15*r);
+    const viejo=cx>-240&&cx<20&&cn>40&&cn<260||b.k!==2&&/farm/.test(b.c),piedra=b.material==='pintura'?false:b.k===3||b.pedra||b.material==='pedra'||viejo&&r<.45||Math.abs(cx)>900&&cx<2500&&r<.4;
+    const cp=new T.Color(piedra?PIEDRA[r2*3|0]:b.k===2?['#d9d2c2','#c9c3b6','#d8cdb4','#bfb6a4'][r2*4|0]:PARED[r2*PARED.length|0]).multiplyScalar(.9+.15*r);if(b.paret&&!piedra)cp.set(b.paret);
     const ct=new T.Color(b.k===2?METAL[r*METAL.length|0]:TEJA[r2*7.3%1*TEJA.length|0]);
     const tl=(window.TEULADES||[])[id]||'0',tk=+tl[0],real=(tk===1||tk===2)&&Mundo.orto&&b.x0>ox0+1&&b.x1<ox1-1&&b.n0>on0+1&&b.n1<on1-1;if(tk===1||tk===2)ct.set('#'+tl.slice(1)),tk===1?(ct.r*=.8,ct.g*=.66,ct.b*=.56):ct.multiplyScalar(.8);
     const enc=1-.9/Math.max(4,Math.sqrt(A)*.6),UV=real?p=>[(cx+(p[0]-cx)*enc-ox0)/(ox1-ox0),(cn+(p[1]-cn)*enc-on0)/(on1-on0)]:()=>null;
@@ -214,7 +215,7 @@ Mundo.edificios=D=>{
       b.ytop=h+1.3;b.torre=[tx,tn];
     }
   });
-  const g=new T.Group();for(const l of lotes.values())g.add(l.malla(mat));return g;
+  const g=new T.Group();for(const[k,l]of lotes){const m=l.malla(mat);m.name=k;g.add(m)}return g;
 };
 function dentroP(P,x,n){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>n)!==(P[j][1]>n)&&x<(P[j][0]-P[i][0])*(n-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;return c}
 Mundo.dentroP=dentroP;
@@ -259,8 +260,10 @@ Mundo.arboles=frac=>{
   // al poble: arbres i arbustos situats amb l'ortofoto infraroja, amb la seva mida i color
   if(reals.length){const cel=new Map(),GM=[geoArbol(false,false,true),geoArbol(true,false,true)],hsl={};
     reals.forEach((a,i)=>{const x=a[0]/10,n=a[1]/10,t=+a[3];if(Mundo.parc.dins(x,n))return;const e=t===0?2:t===2||hash(i*3.3)<.75?1:0,k=Math.floor(x/90)+','+Math.floor(n/90)+','+e;(cel.get(k)||cel.set(k,[]).get(k)).push([x,n,a[2]/10,t,a[4],i])});
+    const lloc=new Map(),zero=new T.Matrix4().makeScale(0,0,0);let amagats=new Set();
+    g.userData.amaga=s=>{for(const[k,p]of lloc)if(s.has(k)!==amagats.has(k)){p[0].setMatrixAt(p[1],s.has(k)?zero:p[2]);p[0].instanceMatrix.needsUpdate=true}amagats=s};g.userData.amagat=k=>amagats.has(k);
     for(const[k,a]of cel){const e=+k.split(',')[2],G=e===2?GM:GEO[e],I=new T.InstancedMesh(G[0],mat,a.length);
-      a.forEach(([x,n,r,t,h,id],i)=>{const s=r/(e===0?2.6:3.3),alt=t===2?3.4+r*1.1:2.4+r*1.75,sy=t===0?(.55+r*.85)/4.4:alt*(.9+.25*hash(id+.2))/7.6;E.set(0,hash(id+.5)*6.28,0);M.compose(new T.Vector3(x,Mundo.suelo(x,n)-(t===0?.1:.05),-n),Q.setFromEuler(E),new T.Vector3(s,sy,s));I.setMatrixAt(i,M);
+      a.forEach(([x,n,r,t,h,id],i)=>{const s=r/(e===0?2.6:3.3),alt=t===2?3.4+r*1.1:2.4+r*1.75,sy=t===0?(.55+r*.85)/4.4:alt*(.9+.25*hash(id+.2))/7.6;E.set(0,hash(id+.5)*6.28,0);M.compose(new T.Vector3(x,Mundo.suelo(x,n)-(t===0?.1:.05),-n),Q.setFromEuler(E),new T.Vector3(s,sy,s));I.setMatrixAt(i,M);lloc.set(Mundo.arranja.clau(x,n),[I,i,M.clone()]);
         c.set('#'+h).getHSL(hsl);c.setHSL(clamp(hsl.h,.16,.3)*.6+.24*.4,clamp(hsl.s*1.5+.12,.24,.46),clamp(hsl.l*.7+.12,.15,.27)+.04*hash(id+.9));I.setColorAt(i,c)});
       I.computeBoundingSphere();I.castShadow=true;I.receiveShadow=false;I.userData={geo:G,prop:.5,c:I.boundingSphere.center};g.add(I)}}
   g.userData.lod=(cam,d)=>{for(const I of g.children)I.geometry=I.userData.geo[cam.distanceTo(I.userData.c)<d*(I.userData.prop||1)?1:0]};

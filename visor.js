@@ -10,7 +10,7 @@ let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'h
 const FICH={terreno:['terreno.json',906e3],edificios:['edificios.json',482e3],calles:['calles.json',410e3],zonas:['zonas.json',496e3],near:['orto2.jpg',1185e3],orto:['orto1.jpg',1865e3],mid:['mid.jpg',1000e3],far:['far.jpg',283e3],pedra1:['pedra1.jpg',220e3],pedra2:['pedra2.jpg',90e3],lloses:['lloses.jpg',200e3],banderes:['banderes.jpg',35e3]},D={},img={};
 let leido=0;const total=Object.values(FICH).reduce((s,f)=>s+f[1],0);
 try{await Promise.all(Object.entries(FICH).map(async([k,[f]])=>{
-  const r=await fetch(f+'?v=16');if(!r.ok)throw Error(f);const tr=[];
+  const r=await fetch(f+'?v=17');if(!r.ok)throw Error(f);const tr=[];
   if(r.body){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;tr.push(value);leido+=value.length;$('pr').value=Math.min(.8,leido/total*.8);$('pt').textContent=`Carregant el poble, ${(leido/1e6).toFixed(1).replace('.',',')} MB`}}else tr.push(await r.arrayBuffer());
   const b=new Blob(tr,{type:f.endsWith('jpg')?'image/jpeg':'application/json'});
   if(f.endsWith('jpg')){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();img[k]=i}else D[k]=JSON.parse(await b.text());
@@ -24,8 +24,9 @@ const E=new T.Scene(),cam=new T.PerspectiveCamera(50,1,1,120000);cam.rotation.or
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;
 Mundo.prepara(D.terreno);Mundo.orto=img.orto;Mundo.pxOrto=flojo?3072:4096;
 await fase('Pintant el terreny i els carrers',.84);const terra=Mundo.terreno(D,img,cap);E.add(terra);
-await fase('Aixecant els edificis',.9);Mundo.carrer.prepara(D);E.add(Mundo.edificios(D));E.add(Mundo.carrer.malla(img,cap),Mundo.parc.malla(img,cap,terra.children[0].material,D.terreno.levels[0].half));
+await fase('Aixecant els edificis',.9);Mundo.carrer.prepara(D);Mundo.arranja.edificis(D);const cases3d=Mundo.edificios(D);E.add(cases3d);E.add(Mundo.carrer.malla(img,cap),Mundo.parc.malla(img,cap,terra.children[0].material,D.terreno.levels[0].half));
 await fase('Plantant els boscos',.95);const bosque=Mundo.arboles(flojo?.55:1);E.add(bosque,Mundo.alzina(flojo),Mundo.vegetacio(D,flojo),Mundo.voreres(cap));
+let arr3d=Mundo.arranja.arbres(D,flojo,bosque);E.add(arr3d);
 E.fog=new T.FogExp2(0xffffff,2.9e-5);
 const sol=new T.DirectionalLight(0xffffff,3),cieloL=new T.HemisphereLight(0xffffff,0x8a7a60,1);sol.castShadow=true;sol.shadow.mapSize.setScalar(flojo?2048:4096);sol.shadow.normalBias=.35;sol.shadow.bias=-.0004;E.add(sol,sol.target,cieloL);
 const uC={cen:{value:new T.Color()},hor:{value:new T.Color()},hal:{value:new T.Color()},sol:{value:V(0,1,0)},n:{value:0}};
@@ -111,7 +112,7 @@ $('hr').oninput=e=>ponHora(+e.target.value);
 
 // edificio marcado
 const marca=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x2f6bff,depthTest:false,transparent:true}));marca.visible=false;marca.renderOrder=5;E.add(marca);
-function toca(px,py){ // recorre el rayo hasta el primer edificio
+function toca(px,py){if(visor.editor&&visor.editor.actiu)return visor.editor.toca(px,py); // recorre el rayo hasta el primer edificio
   const r=new T.Raycaster();r.setFromCamera(new T.Vector2(px/innerWidth*2-1,1-py/innerHeight*2),cam);const p=r.ray.origin.clone(),d=r.ray.direction;
   for(let t=0;t<6000;){const x=p.x+d.x*t,y=p.y+d.y*t,n=-(p.z+d.z*t),g=Mundo.suelo(x,n);if(y<g)break;const h=y-g;if(h<40){const b=edif(x,n);if(b&&y<b.ytop){const P=[];b.P.forEach((a,i)=>{const c=b.P[(i+1)%b.P.length];for(const y of[b.base,b.y1])P.push(a[0],y,-a[1],c[0],y,-c[1]);P.push(a[0],b.base,-a[1],a[0],b.y1,-a[1])});marca.geometry.dispose();marca.geometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(P,3));marca.geometry.computeBoundingSphere();marca.visible=true;
       const c=calle(b.cx,b.cn,r=>r.n,45),k={industrial:'Nau industrial',church:'Església',religious:'Edifici religiós',farm:'Masia',farm_auxiliary:'Edifici agrícola',cowshed:'Granja',nichos:'Cementiri'}[b.c]||'Edifici';ficha(b.n||(c?`${k}, ${c.r.n}`:k),describe(b));if(innerWidth<900)abre(false);sucio();return}t+=.6}else t+=Math.max(.6,(h-38)*.7)}
@@ -160,7 +161,11 @@ function cuadro(t){const dt=Math.min(.05,(t-ant)/1000);ant=t;
     if(dt<.05&&dt>.001){fps+=dt;if(++nf===40){if(fps/nf>.034&&R.getPixelRatio()>1){R.setPixelRatio(Math.max(1,R.getPixelRatio()*.8));R.setSize(innerWidth,innerHeight,false);pend=true}fps=nf=0}}}
   requestAnimationFrame(cuadro)}
 function dibuja(){Mundo.alzinaLod(act.p);bosque.userData.lod(act.p,flojo?260:480);sombras();cielo.position.copy(act.p);cam.updateMatrixWorld();R.render(E,cam);rotulos()}
-window.visor={pon,cam,E,T,bosque,aire,pie,ponHora,setModo,o,w,R,LUG,VIS,edif,choca,listo:()=>!anim,salta(){if(anim){anim=null;pon(pose());sombra=true}dibuja()},paso(d){paso(d);pon(pose())},tec};
+// per a l'editor: torna a dibuixar els arbres canviats o el grup d'una casa
+const llenca=o=>{o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material&&m.material!==Mundo.matEd){if(m.material.map)m.material.map.dispose();m.material.dispose()}if(m.customDepthMaterial)m.customDepthMaterial.dispose()})};
+const refesArbres=()=>{const v=arr3d;arr3d=Mundo.arranja.arbres(D,flojo,bosque);E.add(arr3d);E.remove(v);llenca(v);sombra=true;sucio()};
+const refesCasa=b=>{const v=cases3d.children.find(m=>m.name===b.lot),g=Mundo.edificios(D,b.lot),m=g.children[0];if(m){cases3d.add(m);cases3d.remove(v);llenca(v)}sombra=true;sucio()};
+window.visor={get modo(){return modo},posa(){if(!anim)pon(pose());sucio()},D,marca,etq,sucio,refesArbres,refesCasa,calle,calles,describe,pon,cam,E,T,bosque,aire,pie,ponHora,setModo,o,w,R,LUG,VIS,edif,choca,listo:()=>!anim,salta(){if(anim){anim=null;pon(pose());sombra=true}dibuja()},paso(d){paso(d);pon(pose())},tec};
 ponHora(19);setModo('aire');o.d*=innerWidth<innerHeight?1.15:1;pon(pose());tam();lista();
 await fase('Fet',1);dibuja();$('carga').hidden=true;
 $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();fallo('El navegador s\'ha quedat sense memòria gràfica. Torna a obrir la pàgina.')});
