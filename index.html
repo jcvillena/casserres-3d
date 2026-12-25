@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8">
+<title>Casserres en 3D</title>
+<meta name="claude:search" content="Visor 3D navegable del poble de Casserres (Berguedà, Barcelona), en català, amb els edificis, els carrers, els boscos i el relleu a partir de dades geogràfiques obertes. Es recorre des de l'aire, a peu o amb dron, es canvia l'hora del dia i s'hi busquen carrers i llocs. S'assembla a un Google Earth d'un sol poble.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13204d);--ink:light-dark(#16224f,#f2f5ff);--soft:light-dark(#e8edfa,#22326c);--mute:light-dark(#4b567d,#b9c4ea);--cob:light-dark(#1f45a8,#8fb0ff);--on:light-dark(#fff,#0d1638)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#a9c3dc;color:var(--ink);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+h1,h2{font-family:"Alegreya SC",Georgia,serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:6px;background:var(--bg);padding:0 14px;cursor:pointer;font-weight:500}
+button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--cob);outline-offset:2px}
+[hidden]{display:none!important}
+.p{position:fixed;background:var(--bg);border-radius:8px;box-shadow:0 2px 14px #0a143a40}
+#tit{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));padding:10px 14px 9px}
+#tit h1{font-size:30px}#tit p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+#der{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px}
+#der button{box-shadow:0 2px 14px #0a143a40}
+#norte{width:44px;padding:0}#norte svg{display:block;margin:auto}
+#bar{left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(660px,calc(100vw - 24px));padding:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center}
+#modos{display:flex;gap:4px}
+#modos [aria-pressed=true]{background:var(--cob);color:var(--on)}
+#hora{display:flex;align-items:center;gap:10px;padding-right:8px;font-variant-numeric:tabular-nums}
+#hora input{flex:1;height:44px;accent-color:var(--cob);margin:0}
+#placa{left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));padding:8px 22px;font:700 22px/1.15 "Alegreya SC",Georgia,serif;background:#fff;color:#1f45a8;border:3px solid #1f45a8;outline:2px solid #fff;text-align:center;width:max-content;max-width:86vw}
+#lista{right:max(12px,env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));width:min(340px,calc(100vw - 24px));bottom:88px;max-height:560px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#lista input{width:100%;height:44px;font-size:17px;border:2px solid var(--cob);border-radius:6px;background:var(--bg);padding:0 12px}
+#res{overflow-y:auto;flex:1}
+#res button{display:block;width:100%;text-align:left;padding:7px 10px;line-height:1.25}
+#res small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+#info{left:max(12px,env(safe-area-inset-left));top:calc(92px + env(safe-area-inset-top));width:min(300px,calc(100vw - 24px));padding:14px 16px}
+#info h2{font-size:21px;padding-right:40px}#info p{margin:6px 0 0;font-size:16px}
+.x{position:absolute;right:4px;top:4px;width:44px;padding:0;font-size:24px}
+#fuentes{inset:0;margin:auto;width:min(560px,calc(100vw - 24px));height:fit-content;max-height:calc(100% - 24px);overflow:auto;padding:20px 22px;z-index:5;-webkit-user-select:text;user-select:text}
+#fuentes h2{font-size:27px;padding-right:40px}#fuentes h3{margin:16px 0 2px;font-size:17px}#fuentes p{margin:4px 0}#fuentes a{color:var(--cob)}
+#rot{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#rot span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:15px;color:#fff;text-shadow:0 0 3px #101a40,0 0 3px #101a40,0 1px 6px #101a40;padding-bottom:16px;border-left:2px solid #fff;padding-left:6px;line-height:1}
+#stick{position:fixed;left:26px;bottom:calc(150px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:#ffffff4d;border:2px solid #ffffffb0;touch-action:none}
+#stick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0006}
+#ayuda{left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));padding:9px 16px;font-size:16px;width:max-content;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
+body.pie #ayuda{bottom:auto;top:calc(100px + env(safe-area-inset-top))}
+#carga{position:fixed;inset:0;background:#1f45a8;color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;z-index:9;padding:24px;text-align:center}
+#carga div{border:4px solid #fff;outline:3px solid #1f45a8;box-shadow:0 0 0 6px #fff;border-radius:8px;padding:16px 36px;font:700 46px/1 "Alegreya SC",Georgia,serif}
+#carga progress{width:240px;height:8px;margin-top:14px;accent-color:#fff}
+@media(max-width:620px){#bar{grid-template-columns:minmax(0,1fr);gap:4px}#modos button{flex:1;padding:0 6px}#hora{padding:0 8px}#tit h1{font-size:25px}#tit p{font-size:14px}#der button{padding:0 11px}#der #norte{padding:0}#placa{bottom:calc(136px + env(safe-area-inset-bottom));font-size:19px;padding:6px 16px}#stick{bottom:calc(196px + env(safe-area-inset-bottom))}#ayuda{bottom:calc(136px + env(safe-area-inset-bottom))}#lista{bottom:136px;top:calc(84px + env(safe-area-inset-top));z-index:3}#tit p i{display:none}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Vista 3D de Casserres"></canvas>
+<div id="rot" aria-hidden="true"></div>
+<div id="tit" class="p"><h1>Casserres</h1><p>Berguedà<i style="font-style:normal">, Barcelona</i></p></div>
+<div id="der"><button id="blug" aria-expanded="false">Llocs</button><button id="bfue">Dades</button><button id="norte" aria-label="Orienta al nord"><svg width="26" height="26" viewBox="-13 -13 26 26"><g id="aguja"><path d="M0-12 5 0H-5z" fill="#d8352a"/><path d="M0 12 5 0H-5z" fill="currentColor"/></g></svg></button></div>
+<section id="lista" class="p" hidden><input id="busca" type="search" placeholder="Cerca un carrer o un lloc" aria-label="Cerca un carrer o un lloc" autocomplete="off"><div id="res"></div></section>
+<section id="info" class="p" hidden aria-live="polite"><h2 id="it"></h2><p id="ip"></p><button class="x" aria-label="Tanca">×</button></section>
+<div id="placa" class="p" hidden></div>
+<div id="ayuda" class="p" hidden></div>
+<div id="stick" hidden><i></i></div>
+<div id="bar" class="p"><div id="modos"><button id="maire" aria-pressed="true">Aeri</button><button id="mpie" aria-pressed="false">A peu</button><button id="mdron" aria-pressed="false">Dron</button></div><label id="hora"><span id="ht">19:00</span><input id="hr" type="range" min="0" max="23.75" step="0.25" value="19" aria-label="Hora del dia"></label></div>
+<section id="fuentes" class="p" hidden><h2>D'on surten les dades</h2><button class="x" aria-label="Tanca">×</button>
+<h3>Edificis, carrers, boscos i noms</h3><p><a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>, versió del 16 de desembre de 2026. Reuneix dades de l'Instituto Geográfico Nacional, de © els col·laboradors d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> i de Microsoft.</p>
+<h3>Relleu</h3><p><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> a AWS, fins a 45 km a la rodona. Els Pirineus del fons són els reals.</p>
+<h3>Color del terreny</h3><p>Imatge del satèl·lit Sentinel-2 del 17 de juny de 2026, a 10 m per píxel. Per a les muntanyes llunyanes es combinen cinc dates entre maig i juliol, i així se'n treuen els núvols. Conté dades modificades de Copernicus Sentinel.</p>
+<h3>Església</h3><p><a href="https://patrimonicultural.diba.cat/element/mare-de-deu-dels-angels" target="_blank" rel="noopener">Mapes de Patrimoni Cultural</a>, Diputació de Barcelona.</p>
+<h3>Què és real i què és aproximat</h3><p>La planta i la posició de cada edifici són reals. <span id="cuenta"></span></p><p>Les façanes, els colors, la forma de les teulades, la posició de cada arbre i els fanals són una recreació. L'alçada del campanar també és aproximada.</p><p>La llum és la del 17 de juny, en hora local.</p></section>
+<div id="carga"><div>Casserres</div><progress id="pr" max="1" value="0"></progress><span id="pt">Carregant el poble</span></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="mundo.js"></script>
+<script src="visor.js"></script>
+</body></html>
