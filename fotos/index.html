@@ -50,7 +50,7 @@ ul{margin:8px 0;padding-left:20px}li{margin:4px 0}#av{margin:12px 0 0;color:var(
 #kv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #kq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,calc(84vh*4/3));aspect-ratio:4/3;pointer-events:none}
 #kq i{position:absolute;width:44px;height:44px;border:0 solid #fff;filter:drop-shadow(0 0 2px #000)}#kq i:nth-of-type(1){left:0;top:0;border-width:5px 0 0 5px}#kq i:nth-of-type(2){right:0;top:0;border-width:5px 5px 0 0}#kq i:nth-of-type(3){left:0;bottom:0;border-width:0 0 5px 5px}#kq i:nth-of-type(4){right:0;bottom:0;border-width:0 5px 5px 0}
-#kq.be i{border-color:#3ddc84}#kg{position:absolute;inset:0;background-size:100% auto;opacity:.32}
+#kq.be i{border-color:#3ddc84}#kg{position:absolute;inset:0;background-size:100% auto;opacity:.42}
 #kt{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000a;border-radius:10px;padding:6px 16px;text-align:center;max-width:56vw}#kt b{display:block;font-size:20px}#kt span{font-size:16px}
 #k button{color:#fff;background:#000a;border-color:#ffffff80}#kx{position:absolute;right:10px;top:10px}
 #km{position:absolute;left:10px;top:10px;width:min(24vw,150px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--mapa);border:2px solid #fff}#km svg{width:100%;height:100%;display:block}
@@ -58,9 +58,12 @@ ul{margin:8px 0;padding-left:20px}li{margin:4px 0}#av{margin:12px 0 0;color:var(
 #k #kf{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#ffffff59;box-shadow:0 0 0 3px #0008}
 #kr{position:absolute;inset:0;background:#000}#ki{width:100%;height:100%;object-fit:contain}#kr>div{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:12px}#k #ky{background:#1f45ad;font-weight:600}
 @media(orientation:portrait){#kc{right:auto;top:auto;left:50%;bottom:22px;transform:translateX(-50%);grid-auto-flow:column;align-items:center;gap:28px}#kt{top:64px;max-width:62vw}#km{top:64px;left:8px}#kt{left:auto;right:10px;transform:none}#k::after{content:"Gira el mòbil per fer la foto apaïsada";position:absolute;left:50%;bottom:116px;transform:translateX(-50%);background:#000a;border-radius:8px;padding:4px 12px;width:max-content;max-width:90vw}}
-#kp{position:absolute;inset:0;background:#0b1430;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);z-index:1}#kpm{background:var(--mapa)}#kpm svg{width:100%;height:100%;display:block}
+#k .vt{background-size:100% auto;background-repeat:no-repeat;aspect-ratio:4/3}#k #kd{position:absolute;left:10px;bottom:10px;width:min(24vw,190px);padding:0;border:2px solid #fff;border-radius:8px;transition:width .2s}#k #kd.gran_{width:min(60vw,72vh)}
+#kpv{display:grid;align-content:center;padding:10px}#kpv .vt{width:100%;border-radius:8px}#kpv::before{content:"Has de fer aquesta foto";font-weight:600;font-size:16px;padding-bottom:6px}
+#kp.sense{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+#kp{position:absolute;inset:0;background:#0b1430;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr) minmax(0,1fr);z-index:1}#kpm{background:var(--mapa)}#kpm svg{width:100%;height:100%;display:block}
 #kpt{display:grid;align-content:center;justify-items:center;gap:6px;padding:56px 14px 12px;text-align:center}#kpt small{font-size:16px}#kpt b{font-size:34px;line-height:1.1}#kpt span{font-size:19px}#kpf{width:min(24vh,120px)}#k #kpj{background:#1f45ad;font-weight:600;padding:8px 24px;margin-top:4px}#k #kpx{border:0;background:none;text-decoration:underline;font-size:15px;min-height:40px}#kx{z-index:2}
-@media(orientation:portrait){#kp{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}#kpt{padding:16px 14px 24px}#kpf{width:110px}}
+@media(orientation:portrait){#kp,#kp.sense{grid-template-columns:none!important;grid-template-rows:auto minmax(0,1fr) auto}#kp.sense{grid-template-rows:minmax(0,1fr) auto}#kpv{padding:62px 12px 10px;justify-items:center}#kpv .vt{width:min(100%,38vh)}#k #kd{bottom:160px;width:36vw}#kpt{padding:16px 14px 24px}#kpf{width:64px}#kpt{gap:2px;padding:10px 14px 14px}#kpt b{font-size:28px}}
 @media(orientation:landscape) and (max-height:420px){#kpt{gap:2px;padding-top:50px}#kpf{width:80px}#kpt b{font-size:28px}}
 </style></head><body>
 <header><div><h1>Fotos que falten</h1><p>Tria un carrer i obre la guia: t'ensenya on posar-te i què has de veure, i fas la foto des d'aquí mateix.</p><div id="bar"><i></i></div><div id="tot"></div></div></header>
@@ -159,9 +162,9 @@ const local={doc:k=>({set:v=>escriu(k,v)}),collection:c=>({onSnapshot:async(f,e)
 const magatzem={upload:async b=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);await escriu('blob/'+id,b);urls[id]=URL.createObjectURL(b);navigator.storage?.persist?.();return{id}}};
 // Càmera en directe amb marc, GPS i brújola. Només a la pàgina de github.io (PUB); les fotos no surten del mòbil.
 $('g').insertAdjacentHTML('beforeend',`<div id="k" hidden><video id="kv" playsinline muted></video><div id="kq"><div id="kg"></div><i></i><i></i><i></i><i></i></div>
-<div id="kt"><b id="ka"></b><span id="kb"></span></div><button id="kx">Tanca</button><div id="km"></div>
-<div id="kc"><button id="ko" aria-pressed="true">Dibuix</button><button id="kf" aria-label="Fes la foto"></button><button id="ks">Salta</button></div>
-<div id="kp"><div id="kpm"></div><div id="kpt"><small id="kpn"></small><svg id="kpf" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-46 34 40 0 22-34 40z" fill="#f2b632"/></svg><b id="kpd"></b><span id="kps"></span><button id="kpj">Ja hi soc</button><button id="kpx">Una altra foto</button></div></div><div id="kr" hidden><img id="ki" alt="La foto que has fet"><div><button id="kn">Repeteix</button><button id="ky">Bona, següent</button></div></div></div>`);
+<div id="kt"><b id="ka"></b><span id="kb"></span></div><button id="kx">Tanca</button><div id="km"></div><button id="kd" class="vt" aria-label="Fes més gran el dibuix"></button>
+<div id="kc"><button id="ko" aria-pressed="true">Superposa</button><button id="kf" aria-label="Fes la foto"></button><button id="ks">Salta</button></div>
+<div id="kp"><div id="kpv"><div class="vt"></div></div><div id="kpm"></div><div id="kpt"><small id="kpn"></small><svg id="kpf" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-46 34 40 0 22-34 40z" fill="#f2b632"/></svg><b id="kpd"></b><span id="kps"></span><button id="kpj">Ja hi soc</button><button id="kpx">Una altra foto</button></div></div><div id="kr" hidden><img id="ki" alt="La foto que has fet"><div><button id="kn">Repeteix</button><button id="ky">Bona, següent</button></div></div></div>`);
 let arribat=false,fetaAra='',llum=null;const arriba=()=>{arribat=true;$('kp').hidden=true;$('kpm').firstChild&&$('km').append($('kpm').firstChild);try{navigator.vibrate?.(150)}catch{}};
 let flux=null,pos=null,rumb=null,vigia=null,feta=null,urlF='';
 const xy=c=>[(c.longitude-1.8435)*111320*Math.cos(42.013*Math.PI/180),(c.latitude-42.013)*111070];
@@ -182,7 +185,7 @@ const minimapa=()=>{const s=gt.s?.[gi]||[gt.x,gt.y,0,0],c=pos&&Math.hypot(pos.x-
  const mapa=$('kw').parentNode,on=$(arribat?'km':'kpm');if(mapa.parentNode!==on)on.append(mapa);mapa.setAttribute('viewBox',`${-r} ${-r} ${2*r} ${2*r}`);$('kw').setAttribute('transform',`rotate(${-az}) translate(${-c[0]} ${c[1]})`);
  const p=(i,q,v)=>{$(i).setAttribute('cx',q[0]);$(i).setAttribute('cy',-q[1]);$(i).setAttribute('r',v?r*.09:0);$(i).setAttribute('stroke-width',r*.025)};p('k1',s,1);p('k2',c,pos&&c!==s)};
 const pintaPos=()=>{let c=$('jo0');if(!c){c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.id='jo0';c.setAttribute('fill','#1f45ad');c.setAttribute('stroke','#fff');s.append(c)}c.setAttribute('cx',pos.x);c.setAttribute('cy',-pos.n);const u=s.viewBox.baseVal.width/s.clientWidth;c.setAttribute('r',u*8);c.setAttribute('stroke-width',u*3)};
-const pintaK=()=>{const t=gt,i=gi,n=N(t);$('kg').style.backgroundImage=t.s?`url("vistes/${t.id}.jpg")`:'';$('kg').style.backgroundPosition=`0 ${n>1?i/(n-1)*100:0}%`;$('kx').textContent=`Tanca (${i+1} de ${n})`;$('kr').hidden=true;arribat=false;$('kp').hidden=false;$('kpn').textContent=`${fetaAra}Següent: ${t.n}, foto ${i+1} de ${n}`;darrer=0;guiat()};
+const pintaK=()=>{const t=gt,i=gi,n=N(t);for(const e of[$('kg'),...document.querySelectorAll('#k .vt')]){e.style.backgroundImage=t.s?`url("vistes/${t.id}.jpg")`:'';e.style.backgroundPosition=`0 ${n>1?i/(n-1)*100:0}%`}$('kd').hidden=$('kpv').hidden=!t.s;$('kp').classList.toggle('sense',!t.s);$('kx').textContent=`Tanca (${i+1} de ${n})`;$('kr').hidden=true;arribat=false;$('kp').hidden=false;$('kpn').textContent=`${fetaAra}Següent: ${t.n}, foto ${i+1} de ${n}`;darrer=0;guiat()};
 // la foto que toca ara: la més propera del mateix tram i, quan s'acaba, la més propera de tot el poble
 const punt=(t,i)=>t.s?t.s[i]:[t.x,t.y],proxima=(t,i)=>{const o=pos?[pos.x,pos.n]:punt(t,i),busca=L=>{let b=null,m=1e9;for(const q of L)for(let j=0;j<N(q);j++){if(fet[q.id]?.has(K(q,j))||(q===t&&j===i))continue;const p=punt(q,j),d=Math.hypot(p[0]-o[0],p[1]-o[1]);if(d<m){m=d;b=[q,j]}}return b};return busca([t])||busca(T)};
 const vesA=q=>{const t=gt;[gt,gi]=q;if(gt!==t)obre(gt);pintaK()};
@@ -196,7 +199,7 @@ $('ky').onclick=async()=>{const t=gt,i=gi;$('ky').disabled=true;await puja(feta)
 $('kpj').onclick=()=>{arriba();darrer=0;guiat()};$('kpx').onclick=()=>{fetaAra='';gi=(gi+1)%N(gt);pintaK()};
 $('ks').onclick=()=>{fetaAra='';gi=(gi+1)%N(gt);pintaK()};
 $('ko').onclick=()=>{const v=$('kg').hidden;$('kg').hidden=!v;$('ko').setAttribute('aria-pressed',v)};
-$('kx').onclick=tancaK;addEventListener('pagehide',()=>flux&&tancaK());
+$('kd').onclick=()=>$('kd').classList.toggle('gran_');$('kx').onclick=tancaK;addEventListener('pagehide',()=>flux&&tancaK());
 $('gb').onclick=e=>{e.preventDefault();if(pendent&&!pujant)puja(pendent);else obreK()};
 // la foto pendent més propera
 $('prop').onclick=()=>{gps();const fes=()=>{if(!pos){$('av').textContent=pos0;return false}let b=null,m=1e9;for(const t of T)for(let i=0;i<N(t);i++){if(fet[t.id]?.has(K(t,i)))continue;const p=t.s?t.s[i]:[t.x,t.y],d=Math.hypot(p[0]-pos.x,p[1]-pos.n);if(d<m){m=d;b=[t,i]}}if(b){obre(b[0]);guia(...b);diu(m>1500?'Ets lluny del poble, però pots mirar la guia.':`La tens a ${Math.round(m)} metres.`)}return true};
