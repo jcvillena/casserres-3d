@@ -13,3 +13,5 @@ Visor 3D navegable del poble de Casserres (Berguedà). És una web estàtica: `i
 - Color del terreny: conté dades modificades de Copernicus Sentinel (2026).
 
 Tret del que surt a les fotos, les façanes, els colors, les teulades, els arbres i els fanals són una recreació.
+
+Plaça de la Creu: la creu segueix la descripció de la [Viquipèdia](https://ca.wikipedia.org/wiki/Pla%C3%A7a_de_la_Creu_(Casserres)) (CC BY-SA 4.0), amb mides aproximades. Les portes i finestres de les cases són inventades.

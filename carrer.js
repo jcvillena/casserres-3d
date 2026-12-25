@@ -8,6 +8,9 @@ const EIX=[[-113.9,150.3],[-124.8,149.6],[-155.1,150.4],[-169,155.7],[-185.3,198
 const eix=(x,n)=>{let d=1e9,s=0,a=0;for(let k=0;k<EIX.length-1;k++){const u=EIX[k],v=EIX[k+1],dx=v[0]-u[0],dn=v[1]-u[1],l=Math.hypot(dx,dn),t=cl(((x-u[0])*dx+(n-u[1])*dn)/l/l,0,1),e=Math.hypot(x-u[0]-dx*t,n-u[1]-dn*t);if(e<d){d=e;s=a+t*l}a+=l}return{d,s}};
 const en=s=>{for(let k=0;k<EIX.length-1;k++){const u=EIX[k],v=EIX[k+1],l=Math.hypot(v[0]-u[0],v[1]-u[1]);if(s<=l||k===EIX.length-2){const t=s/l;return{x:lerp(u[0],v[0],t),n:lerp(u[1],v[1],t),dx:(v[0]-u[0])/l,dn:(v[1]-u[1])/l}}s-=l}};
 
+// cases de la plaça de la Creu: pedra vista, planta baixa i dos pisos (descripció del patrimoni)
+const CASES_CREU=[324,328,360,512,516,517,519,521];
+const CREU=[-125,135.7]; // coordenades de Wikidata
 // ---------- què hi ha a cada casa ----------
 // u = posició de 0 a 1, d'esquerra a dreta mirant la façana; y = alçada de l'ampit sobre el carrer
 // p porta, a portal d'arc, c cotxera, o obertura fosca, f finestra, b balcó, g galeria d'arcs
@@ -46,7 +49,7 @@ function inventa(L,h,id){ // cases que no surten a les fotos
 let cases=[],D0;
 const info=(x,n)=>{const c=eix(x,n);return c};
 Mundo.carrer={eix,dins:(x,n)=>{const e=eix(x,n);return e.d<6&&e.s>S0&&e.s<S1},faroles:[],
-prepara(D){D0=D;cases=[];const prop=[];
+prepara(D){for(const i of CASES_CREU){D.edificios[i].pedra=1;D.edificios[i].h=8.6}D0=D;cases=[];const prop=[];
   D.edificios.forEach((b,id)=>{if(eix(b.p[0]/10,b.p[1]/10).d>75)return;let P=[];for(let i=0;i<b.p.length;i+=2)P.push([b.p[i]/10,b.p[i+1]/10]);let A=0;P.forEach((a,i)=>{const c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]});if(A<0)P.reverse();prop.push({b,id,P})});
   this.prop=prop;this.a=(x,n)=>prop.find(q=>Mundo.dentroP(q.P,x,n));
   for(const q of prop){const E=[];q.P.forEach((a,i)=>{const c=q.P[(i+1)%q.P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)return;const N=[(c[1]-a[1])/L,-(c[0]-a[0])/L],mx=(a[0]+c[0])/2,mn=(a[1]+c[1])/2,e=eix(mx,mn);
@@ -147,15 +150,24 @@ malla(img,cap){
       for(let i=0;i<6;i++)for(let j=0;j<8;j++){const k=Math.cos(i*1.25+nb)*.3;const n=new T.Vector3(N[0]+ux*k,0,N[2]-un*k).normalize().toArray();quad('ban',[G(i,j+1),G(i+1,j+1),G(i+1,j),G(i,j)],n,[U(i,j+1),U(i+1,j+1),U(i+1,j),U(i,j)],[1,1,1])}}}
   // ---------- jardí de la plaça: plàtan, jardinera, arbustos i muret ----------
   {F=null;const U=(x,n,h)=>new T.Vector3(x,S(x,n)+h,-n),pal=(a,b,r0,r1)=>{const d=b.clone().sub(a),L=d.length(),G=new T.CylinderGeometry(r1,r0,L*1.02,14,3,true),m=new T.Matrix4().compose(a.clone().addScaledVector(d,.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()),new T.Vector3(1,1,1));const g=G.applyMatrix4(m).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++)vert('escorca',[p.getX(i),p.getY(i),p.getZ(i)],[n.getX(i),n.getY(i),n.getZ(i)],[u.getX(i)*Math.max(1,Math.round(r0*5)),p.getY(i)/2.2],[1,1,1])};
-   const [X,N]=[-198.8,139.4],q=U(X,N,4.7),P=(a,r,h)=>new T.Vector3(q.x+Math.cos(a)*r,q.y+h,q.z-Math.sin(a)*r);pal(U(X,N,-.3),U(X,N,.5),.56,.45);pal(U(X,N,.45),q,.45,.41);const T0=q.clone();
-   const fulles=[];[[.4,1.7,2],[1.9,1.5,2.3],[3.3,1.9,1.9],[4.8,1.6,2.2]].forEach(([a,r,h],i)=>{const e=P(a,r,h);pal(T0,e,.33,.22);for(const s of[-.45,.4]){const f=P(a+s,r+1.7,h+1.7+hash(i+s)*.6);pal(e,f,.18,.1);for(const z of[-.3,.35]){const w=P(a+s+z*.7,r+2.9,h+2.9+hash(i+s+z));pal(f,w,.08,.03);fulles.push(f.clone().lerp(w,.6),w)}}});
-   let k=0;const carta=(o,w,c,b='fullam')=>{const a=hash(++k)*6.283,z=hash(k+.3)*2-1,s=Math.sqrt(1-z*z),n=new T.Vector3(s*Math.cos(a),z,s*Math.sin(a)),ux=new T.Vector3(-Math.sin(a),0,Math.cos(a)).multiplyScalar(w),vy=n.clone().cross(ux);quad(b,[[-1,-1],[1,-1],[1,1],[-1,1]].map(([f,h])=>[o.x+ux.x*f+vy.x*h,o.y+ux.y*f+vy.y*h,o.z+ux.z*f+vy.z*h]),[n.x*.4,.85,n.z*.4],[[0,0],[1,0],[1,1],[0,1]],c)};
-   for(const o of fulles)for(let i=0;i<26;i++)carta(o.clone().add(new T.Vector3((hash(k+.1)-.5)*3,(hash(k+.2)-.5)*2,(hash(k+.4)-.5)*3)),.34+.14*hash(k+.5),[1.05,1.15,.7].map(v=>v*(.75+.45*hash(k+.7))));
+   let k=0;const PLATANS=[[-198.8,139.4],[-204.2,135]]; // el segon treu una branca per l'esquerra de la foto
+   const carta=(o,w,c,b='fullam')=>{const a=hash(++k)*6.283,z=hash(k+.3)*2-1,s=Math.sqrt(1-z*z),n=new T.Vector3(s*Math.cos(a),z,s*Math.sin(a)),ux=new T.Vector3(-Math.sin(a),0,Math.cos(a)).multiplyScalar(w),vy=n.clone().cross(ux);quad(b,[[-1,-1],[1,-1],[1,1],[-1,1]].map(([f,h])=>[o.x+ux.x*f+vy.x*h,o.y+ux.y*f+vy.y*h,o.z+ux.z*f+vy.z*h]),[n.x*.4,.85,n.z*.4],[[0,0],[1,0],[1,1],[0,1]],c)};
+   PLATANS.forEach(([X,N],iq)=>{const q=U(X,N,4.7),P=(a,r,h)=>new T.Vector3(q.x+Math.cos(a)*r,q.y+h,q.z-Math.sin(a)*r);pal(U(X,N,-.3),U(X,N,.5),.56,.45);pal(U(X,N,.45),q,.45,.41);const T0=q.clone();
+   const gir=iq*2.2,fulles=[];[[.4,1.7,2],[1.9,1.5,2.3],[3.3,1.9,1.9],[4.8,1.6,2.2]].forEach(([a,r,h],i)=>{a+=gir;const e=P(a,r,h);pal(T0,e,.33,.22);for(const s of[-.45,.4]){const f=P(a+s,r+1.7,h+1.7+hash(i+s)*.6);pal(e,f,.18,.1);for(const z of[-.3,.35]){const w=P(a+s+z*.7,r+2.9,h+2.9+hash(i+s+z));pal(f,w,.08,.03);fulles.push(f.clone().lerp(w,.6),w)}}});
+   for(const o of fulles)for(let i=0;i<26;i++)carta(o.clone().add(new T.Vector3((hash(k+.1)-.5)*3,(hash(k+.2)-.5)*2,(hash(k+.4)-.5)*3)),.34+.14*hash(k+.5),[1.05,1.15,.7].map(v=>v*(.75+.45*hash(k+.7))))});
    const mata=(x,n,r,h,c,Q)=>{for(let i=0;i<Q;i++){const a=hash(++k+.11)*6.283,t=hash(k+.21),e=Math.sqrt(hash(k+.31)),f=h>r*2?Math.sin(Math.PI*Math.min(1,.12+t*.88))**.7:Math.sqrt(1-t*t);carta(U(x+Math.cos(a)*r*f*e,n+Math.sin(a)*r*f*e,.15+t*h),.2+.1*hash(k+.41),c.map(v=>v*(.55+.6*t)*(.8+.3*hash(k+.6))))}};
-   const flo=cap.px0<4096?.6:1;mata(X-1.2,N-.9,.8,1.1,[.75,1,.5],190*flo|0);mata(X-.1,N-1.5,.75,1,[.8,1.05,.5],170*flo|0);mata(X+1.45,N+.2,.85,1.2,[.7,.95,.45],190*flo|0);mata(-197.6,147,1.05,2.9,[.7,.9,.42],420*flo|0);mata(-200.6,147.4,.7,1.1,[.75,1,.5],140*flo|0);mata(-208.2,144.9,.9,1.2,[.7,.9,.42],170*flo|0);mata(-207,145.7,.8,1.1,[.7,.9,.42],150*flo|0);
+   const flo=cap.px0<4096?.6:1;for(const[X,N]of PLATANS){mata(X-1.2,N-.9,.8,1.1,[.75,1,.5],190*flo|0);mata(X-.1,N-1.5,.75,1,[.8,1.05,.5],170*flo|0);mata(X+1.45,N+.2,.85,1.2,[.7,.95,.45],190*flo|0)}mata(-197.6,147,1.05,2.9,[.7,.9,.42],420*flo|0);mata(-200.6,147.4,.7,1.1,[.75,1,.5],140*flo|0);mata(-208.2,144.9,.9,1.2,[.7,.9,.42],170*flo|0);mata(-207,145.7,.8,1.1,[.7,.9,.42],150*flo|0);
    const mur=(a,b,h,w,cap_)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];F={a,d,N:[d[1],-d[0]],L};const y=Math.max(S(...a),S(...b)),y0=Math.min(S(...a),S(...b))-.3;for(const[o,sg]of[[w/2,1],[-w/2,-1]])quad('mur1',[W(0,y0,o),W(L,y0,o),W(L,y+h,o),W(0,y+h,o)],nor(0,0,sg),[[0,y0/2.2],[L/2.8,y0/2.2],[L/2.8,(y+h)/2.2],[0,(y+h)/2.2]],[1,.96,.9]);for(const t of[0,L])quad('mur1',[W(t,y0,-w/2),W(t,y0,w/2),W(t,y+h,w/2),W(t,y+h,-w/2)],nor(t?1:-1,0,0),[[0,0],[.12,0],[.12,.4],[0,.4]],[1,.96,.9]);for(let t=0;t<L-.05;t+=.62)caixa(t,Math.min(L,t+.6),y+h,y+h+.09,-w/2-.06,w/2+.06,cap_[hash(t+a[0])*cap_.length|0])};
-   const j=[[X-2.3,N-2],[X+1.2,N-2.7],[X+2.4,N+.9],[X-1.1,N+1.6]];j.forEach((a,i)=>mur(a,j[(i+1)%4],.38,.24,['#c4a183','#b99577','#cbaa8c']));const c=j.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]);quad('obra',j.map(p=>[p[0],S(...c)+.3,-p[1]]),[0,1,0],null,col('#5d4636'));
+   for(const[X,N]of PLATANS){const j=[[X-2.3,N-2],[X+1.2,N-2.7],[X+2.4,N+.9],[X-1.1,N+1.6]];j.forEach((a,i)=>mur(a,j[(i+1)%4],.38,.24,['#c4a183','#b99577','#cbaa8c']));const c=j.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]);quad('obra',j.map(p=>[p[0],S(...c)+.3,-p[1]]),[0,1,0],null,col('#5d4636'))}
    mur([-196.3,140],[-192.6,139.2],1,.42,['#b5826a','#a97660','#bd8f76'])}
+  // ---------- creu de terme de la plaça de la Creu, segons la descripció del patrimoni ----------
+  // podi piramidal de carreus, base circular, pilar quadrat de cantells aixamfranats acabat en bola, i creu de ferro
+  {const[x,n]=CREU,y=S(x,n),pedra=(g,h,k='mur1',t0='#d9d0bc')=>{g.applyMatrix4(mou(x,y+h,-n));g=g.index?g.toNonIndexed():g;const a=g.attributes.position,b=g.attributes.normal,c=g.attributes.uv,e=g.parameters;for(let i=0;i<a.count;i++){const nx=b.getX(i),nz=b.getZ(i),t=Math.abs(nx)>.6?a.getZ(i):a.getX(i);vert(k,[a.getX(i),a.getY(i),a.getZ(i)],[nx,b.getY(i),nz],[t/2.8,(b.getY(i)>.7?a.getZ(i):a.getY(i))/2.2],k==='mur1'?[.98,.95,.88]:col(t0))}};
+   let h=-.35;[[2,.6],[1.5,.25],[1.05,.25]].forEach(([w,d])=>{pedra(new T.BoxGeometry(w,d,w),h+d/2);h+=d});
+   pedra(new T.CylinderGeometry(.36,.42,.34,24),h+.17,'obra','#a89c84');h+=.34;
+   const a=.15,b=.1,sh=new T.Shape([[a,b],[b,a],[-b,a],[-a,b],[-a,-b],[-b,-a],[b,-a],[a,-b]].map(p=>new T.Vector2(...p))),g=new T.ExtrudeGeometry(sh,{depth:2.5,bevelEnabled:false});g.rotateX(-Math.PI/2);pedra(g,h,'obra','#b3a78f');h+=2.5;
+   pedra(new T.SphereGeometry(.19,18,12),h+.12,'obra','#a89c84');h+=.28;
+   const Y=y+h;tub([x,Y,-n],[x,Y+.75,-n],.022,'#26221f');tub([x-.23,Y+.48,-n],[x+.23,Y+.48,-n],.022,'#26221f');for(const d of[-.23,.23])geo(new T.SphereGeometry(.04,8,6),'obra','#26221f',mou(x+d,Y+.48,-n));geo(new T.SphereGeometry(.04,8,6),'obra','#26221f',mou(x,Y+.77,-n))}
   // ---------- paviment de lloses ----------
   const g=new T.Group(),px=[],pn=[],pu=[],pd=[],pas=.5,V=new Map(),vora=(x,n)=>{let m=9;for(const c of this.prop){if(Math.hypot(c.P[0][0]-x,c.P[0][1]-n)>40)continue;for(let i=0;i<c.P.length;i++){const a=c.P[i],b=c.P[(i+1)%c.P.length],dx=b[0]-a[0],dn=b[1]-a[1],t=cl(((x-a[0])*dx+(n-a[1])*dn)/(dx*dx+dn*dn||1),0,1),d=Math.hypot(x-a[0]-dx*t,n-a[1]-dn*t);if(d<m)m=d}}return m};
   const vt=(i,j)=>{const k=i*10000+j;let v=V.get(k);if(!v){const x=i*pas,n=j*pas,e=eix(x,n),h=.6,gx=(S(x-h,n)-S(x+h,n))/2/h,gn=(S(x,n-h)-S(x,n+h))/2/h,m=Math.hypot(gx,1,gn);V.set(k,v={e,f:Math.max(e.d-AMPLE,S0-3-e.s),p:[x,S(x,n)+.05,-n],n:[gx/m,1/m,-gn/m],u:[x/6,n/6],d:e.d<AMPLE+1?(this.a(x,n)?-1:1)*vora(x,n):9})}return v};

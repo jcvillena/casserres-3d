@@ -166,7 +166,7 @@ Mundo.edificios=D=>{
     b.P=P;b.cx=cx;b.cn=cn;b.base=base;b.y1=y1;b.area=A;b.id=id;b.x0=Math.min(...P.map(p=>p[0]));b.x1=Math.max(...P.map(p=>p[0]));b.n0=Math.min(...P.map(p=>p[1]));b.n1=Math.max(...P.map(p=>p[1]));
     const key=Math.floor(cx/500)+','+Math.floor(cn/500);let l=lotes.get(key);if(!l)lotes.set(key,l=new Lote());
     const r=hash(id+1),r2=hash(id*1.7+3),angels=b.n.includes('dels Àngels');
-    const viejo=cx>-240&&cx<20&&cn>40&&cn<260||b.k!==2&&/farm/.test(b.c),piedra=b.k===3||viejo&&r<.45||Math.abs(cx)>900&&cx<2500&&r<.4;
+    const viejo=cx>-240&&cx<20&&cn>40&&cn<260||b.k!==2&&/farm/.test(b.c),piedra=b.k===3||b.pedra||viejo&&r<.45||Math.abs(cx)>900&&cx<2500&&r<.4;
     const cp=new T.Color(piedra?PIEDRA[r2*3|0]:b.k===2?['#d9d2c2','#c9c3b6','#d8cdb4','#bfb6a4'][r2*4|0]:PARED[r2*PARED.length|0]).multiplyScalar(.9+.15*r);
     const ct=new T.Color(b.k===2?METAL[r*METAL.length|0]:TEJA[r2*7.3%1*TEJA.length|0]);
     if(b.k===2&&b.f>1&&A<900)b.k=0;
