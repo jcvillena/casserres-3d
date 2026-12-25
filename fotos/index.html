@@ -71,7 +71,7 @@ ul{margin:8px 0;padding-left:20px}li{margin:4px 0}#av{margin:12px 0 0;color:var(
 <h2>D'on surt el recompte</h2><p>Els edificis i carrers són els mateixos plànols del visor. Es compta una foto per cada 15 m de façana al nucli antic i cada 22 m a la resta, així que és una estimació. El temps compta 40 segons per foto, el camí a peu i 2 minuts per arribar a cada tram. Les masies i els coberts que no es veuen des d'un carrer amb nom no hi surten.</p></main>
 <dialog id="g" aria-labelledby="gn"><div><div id="gc"><h2 id="gn"></h2><button id="gx">Tanca</button></div>
 <div id="gv"><img id="gi" alt="" hidden><span id="ge"></span></div><div id="gm"></div><p id="gt"></p>
-<label class="gran" id="gb"><input class="ocult" id="cam" type="file" accept="image/*" capture="environment"><span id="gbt">Fes la foto</span></label>
+<button class="gran" id="gb"><span id="gbt">Fes la foto</span></button>
 <div id="gs" role="status"></div>
 <div class="dos"><label><input class="ocult" id="gal" type="file" accept="image/*" multiple>De la galeria</label><a id="gmp" target="_blank" rel="noopener">On soc? (Maps)</a><button id="gf"></button></div>
 <div class="dos" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="ga">Anterior</button><button id="gp">Següent</button></div>
@@ -129,7 +129,7 @@ const pintaG=()=>{const t=gt,i=gi,n=N(t),s=t.s?.[i],q=fotos[gid(t,i)],k=fet[t.id
  if(s){$('gv').style.backgroundImage=`url("vistes/${t.id}.jpg")`;$('gv').style.backgroundPosition=`0 ${n>1?i/(n-1)*100:0}%`;$('gv').style.backgroundSize='100% auto'}
  $('ge').textContent=q?'La teva foto':'Has de veure això, més o menys';
  $('gt').textContent=s?`Posa't a la bola, a uns ${s[3]} metres de la casa marcada, i mira cap al ${DIR[Math.round(s[2]/45)%8]}. Fixa't en la forma de les cases: les portes i finestres del dibuix són inventades.`:`${t.q[i]}. Busca un punt des d'on es vegi sencer.`;
- $('gbt').textContent=q?'Torna-la a fer':'Fes la foto';$('gb').classList.toggle('off',pujant);$('gf').textContent=k?'Desmarca':'Marca feta';$('gmp').href=maps(t,i);$('ga').disabled=i===0;$('gp').disabled=i===n-1;
+ $('gbt').textContent=q?'Torna-la a fer':'Fes la foto';if(!PUB)$('gb').href=`https://jcvillena.github.io/casserres-3d/fotos/#${t.id}.${i+1}`;$('gb').classList.toggle('off',pujant);$('gf').textContent=k?'Desmarca':'Marca feta';$('gmp').href=maps(t,i);$('ga').disabled=i===0;$('gp').disabled=i===n-1;
  const c=s||[t.x,t.y,0,0],r=s?30:70,a=c[2]*Math.PI/180,o=s?[c[0]+Math.sin(a)*r*.45,c[1]+Math.cos(a)*r*.45]:c,x1=c[0]+Math.sin(a)*c[3],y1=-(c[1]+Math.cos(a)*c[3]);
  // el mapa gira perquè el que tens al davant quedi a dalt
  let casa='';if(s){let b=null,md=1e9;for(const e of D.ed)for(let j=1;j<e.length;j+=2){const z=(j+2<e.length)?j+2:1,u=e[z]-e[j],v=e[z+1]-e[j+1],l=u*u+v*v||1,w=Math.max(0,Math.min(1,((x1-e[j])*u+(-y1-e[j+1])*v)/l)),d=Math.hypot(e[j]+u*w-x1,e[j+1]+v*w+y1);if(d<md){md=d;b=e}}if(b){let d='';for(let j=1;j<b.length;j+=2)d+=(j>1?'L':'M')+b[j]+' '+-b[j+1];casa=`<path d="${d}Z" fill="#f2b632"/>`}}
@@ -144,14 +144,12 @@ const puja=async f=>{if(!f||!gt||pujant)return;const t=gt,i=gi;if(!db||!assets){
   if(gt===t&&gi===i){const s=[...Array(N(t)).keys()].find(j=>j>i&&!fet[t.id].has(K(t,j)));if(s!=null){gi=s;pintaG();$('g').scrollTop=0;diu(`Foto ${i+1} desada. Ara la ${s+1}.`)}else{pintaG();diu(F(t)===N(t)?'Desada. Ja tens tot aquest tram!':'Foto desada.')}}
  }catch(e){pujant=false;pintaG();$('gbt').textContent='Torna-ho a provar';diu('No s\'ha pogut desar. La foto encara és aquí: toca «Torna-ho a provar» sense tancar la pàgina.',1)}};
 $('gb').onclick=e=>{if(pendent&&!pujant){e.preventDefault();puja(pendent)}};
-$('cam').onchange=e=>{const f=e.target.files[0];e.target.value='';puja(f)};
 // unes quantes de la galeria: de la més antiga a la més nova, a partir de la foto oberta
 $('gal').onchange=async e=>{const L=[...e.target.files].sort((a,b)=>a.lastModified-b.lastModified||a.name.localeCompare(b.name,undefined,{numeric:true}));e.target.value='';if(L.length<2)return puja(L[0]);const t=gt;let n=0;
  for(const f of L){if(gt!==t||!$('g').open)break;if(n&&F(t)===N(t))break;await puja(f);if(pendent||!db||!assets)break;n++}
  if(n<L.length&&n)diu(`S'han desat ${n} de ${L.length} fotos. ${F(t)===N(t)?'Aquest tram ja està ple.':'Torna a triar les que falten.'}`,1);else if(n)diu(`${n} fotos desades. Repassa que cadascuna sigui al seu lloc.`)};
 if($('imp'))$('imp').onchange=async e=>{const L=[...e.target.files];e.target.value='';if(!db||!assets||!llest){$('av').textContent='Encara s\'està carregant. Torna-ho a provar d\'aquí a uns segons.';return}let n=0,no=0;for(const f of L){$('av').textContent=`Desant ${n+no+1} de ${L.length}…`;const q=await llegeixEt(f).catch(()=>null);if(!q){no++;continue}[gt,gi]=q;await puja(f);if(pendent){pendent=null;no++}else n++}
  $('av').textContent=`${n} ${n===1?'foto desada':'fotos desades'} al seu lloc.`+(no?` ${no} no s'han pogut col·locar: torna-ho a provar o posa-les des de la guia del carrer amb «De la galeria».`:'');$('av').scrollIntoView({block:'center'})};
-if($('gq')&&/; wv\)|Claude/i.test(navigator.userAgent))$('gq').open=true;
 $('gx').onclick=()=>$('g').close();$('ga').onclick=()=>guia(gt,gi-1);$('gp').onclick=()=>guia(gt,gi+1);$('gf').onclick=()=>{marca(gt,gi);pintaG()};
 
 // tot es desa al navegador del mòbil (IndexedDB)
@@ -207,6 +205,8 @@ $('prop').onclick=()=>{gps();const fes=()=>{if(!pos){$('av').textContent=pos0;re
 const pendents=async()=>{const L=(await tot('fotos/')).filter(d=>!d[1].baixada);$('baixa').hidden=!L.length;$('baixa').textContent=`Desa ${L.length} ${L.length>1?'fotos':'foto'} a la galeria`;return L};
 $('baixa').onclick=async()=>{const L=await pendents();$('baixa').disabled=true;for(const[k,v]of L){const b=await llegeix('blob/'+v.foto);if(!b)continue;const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='casserres_'+k.slice(6)+'.jpg';document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,500));setTimeout(()=>URL.revokeObjectURL(u),30000);await escriu(k,{...v,baixada:true})}$('baixa').disabled=false;await pendents();$('av').textContent='Fet. Ara obre el control de fotos privat a Claude, toca «Afegeix les fotos de la càmera» i tria-les totes: cada una anirà al seu lloc.'};
 pendents();
+// enllaç directe a una foto: #carrer-major.3
+const deEnllac=()=>{const m=location.hash.slice(1).match(/^([\w-]+)\.(\d+)$/),t=m&&T.find(t=>t.id===m[1]);if(t&&m[2]>=1&&m[2]<=N(t)){obre(t);guia(t,m[2]-1)}};setTimeout(deEnllac);addEventListener('hashchange',deEnllac);
 let llest=false;for(const t of T)fila(t);suma();const mida=new ResizeObserver(pinta);mida.observe(s);
 (async()=>{const err=()=>{if(!llest)$('av').textContent='No s\'han pogut carregar les marques. El mapa i la llista funcionen, però ara no es pot marcar.'};const tm=setTimeout(err,10000);
  try{db=PUB?local:await window.claude?.use?.('db');if(!db)return err();(PUB?Promise.resolve(magatzem):window.claude.use('assets')).then(a=>assets=a).catch(()=>{});db.collection('fotos').onSnapshot(q=>{for(const d of q.docs){const v=d.data();if(typeof v.foto==='string')fotos[d.id]=v.foto}if($('g').open&&!pujant)pintaG()},()=>{});db.collection('trams').onSnapshot(q=>{clearTimeout(tm);if(!llest&&q.metadata?.fromCache)return;for(const d of q.docs)if(!cua[d.id]&&Array.isArray(d.data().fetes))fet[d.id]=new Set(d.data().fetes);if(!llest)$('av').textContent='Les marques es desen soles.';llest=true;for(const t of T)fila(t);suma();pinta()},err)}catch{err()}})();
