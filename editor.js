@@ -44,12 +44,33 @@ function aplica(noves){const lots=new Map();for(const k of new Set([...Object.ke
   A.dades=noves;for(const b of lots.values())v.refesCasa(b);v.refesArbres();notes()}
 const temps=setTimeout(()=>{if(!llest){error=true;pinta()}},12000);
 db.collection('arranjaments').onSnapshot(q=>{if(q.metadata&&q.metadata.fromCache)return;clearTimeout(temps);error=false;const noves={...(window.ARRANJ||{})};for(const s of q.docs){const d=s.data();if(fet(s.id,d))continue;if(d.k==='anul')delete noves[s.id];else noves[s.id]={...d}}
-  if(pendents)return;const canvia=JSON.stringify(ordena(noves))!==JSON.stringify(ordena(A.dades));if(canvia)aplica(noves);if(!llest){llest=true;pinta()}},()=>{error=true;pinta()});
+  if(pendents)return;const canvia=JSON.stringify(ordena(noves))!==JSON.stringify(ordena(A.dades));if(canvia)aplica(noves);if(!llest){llest=true;let f;try{f=localStorage.faltes}catch{}if(f)marcaFaltes(true);pinta()}else if(marques&&canvia)marcaFaltes(true)},()=>{error=true;pinta()});
 const ordena=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.keys(o).sort().map(k=>[k,ordena(o[k])])):o;
-function desa(k){pendents++;cues[k]=(cues[k]||Promise.resolve()).then(async()=>{const d=A.dades[k],r=db.doc('arranjaments/'+k);if(d)await r.set(JSON.parse(JSON.stringify({...d,quan:Date.now()})));else if(!LOCAL&&(window.ARRANJ||{})[k])await r.set({k:'anul',quan:Date.now()});else await r.delete()}).then(()=>{estat(missatge||'Desat')},()=>{estat('No s\'ha pogut desar. Comprova la connexió i torna-ho a provar.')}).finally(()=>pendents--)}
+function desa(k){if(marques&&k[0]==='c')marcaFaltes(true);pendents++;cues[k]=(cues[k]||Promise.resolve()).then(async()=>{const d=A.dades[k],r=db.doc('arranjaments/'+k);if(d)await r.set(JSON.parse(JSON.stringify({...d,quan:Date.now()})));else if(!LOCAL&&(window.ARRANJ||{})[k])await r.set({k:'anul',quan:Date.now()});else await r.delete()}).then(()=>{estat(missatge||'Desat')},()=>{estat('No s\'ha pogut desar. Comprova la connexió i torna-ho a provar.')}).finally(()=>pendents--)}
 const estat=t=>{const e=full.querySelector('.est');if(e)e.textContent=t};
 const canvis=()=>Object.keys(A.dades).length;
 
+// ---------- façanes que encara no surten de cap foto ----------
+// vermell: falta la foto; groc: ja n'hi ha una d'enviada o apuntada, però encara no s'ha fet
+let costats=null,marques=null,faltaTxt='';
+function mira3(){ // costats que es veuen des d'un carrer, a menys de 620 m del centre
+  const R=/^(residential|living_street|pedestrian|tertiary|secondary|unclassified|service|steps|footway|unknown)$/,o=[];
+  for(const b of D.edificios){if(b.area<45||b.c==='nichos'||Math.hypot(b.cx+110,b.cn-60)>620)continue;
+    b.P.forEach((a,i)=>{const c=b.P[(i+1)%b.P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<2.4)return;const N=[(c[1]-a[1])/L,-(c[0]-a[0])/L],m=[(a[0]+c[0])/2,(a[1]+c[1])/2];
+      const vist=[.25,.5,.75].some(t=>{const p=[a[0]+(c[0]-a[0])*t+N[0]*.7,a[1]+(c[1]-a[1])*t+N[1]*.7];if(v.edif(...p))return false;const q=v.calle(p[0]+N[0]*2,p[1]+N[1]*2,r=>R.test(r.c),16);if(!q)return false;const dx=q.x-p[0],dn=q.n-p[1],l=Math.hypot(dx,dn);if(l>.5&&(dx*N[0]+dn*N[1])/l<.3)return false;for(let s=1;s<l;s+=1)if(v.edif(p[0]+dx*s/l,p[1]+dn*s/l))return false;return true});
+      if(vist)o.push({b,i,a,c,N,L})})}
+  return o}
+const enviada=id=>{const d=A.dades['c'+id];return!!(d&&(d.foto||d.nota))};
+const descrita=id=>!!(A.dades['c'+id]||{}).cega; // un cobert sense finestres ja està resolt
+const pendent=q=>!(Mundo.carrer.fetes.get(q.b.id)||new Set).has(q.i)&&!descrita(q.b.id);
+function marcaFaltes(si){if(marques){v.E.remove(marques);marques.traverse(m=>m.geometry&&(m.geometry.dispose(),m.material.dispose()));marques=null}try{si?localStorage.faltes='1':delete localStorage.faltes}catch{}if(!si)return v.sucio();
+  costats=costats||mira3();const P=[],C=[];let falten=0;
+  for(const q of costats){if(!pendent(q))continue;falten++;const{b,a,c,N,L}=q,k=enviada(b.id)?[.98,.7,.05]:[.9,.09,.09],w=(t,y,d)=>[a[0]+(c[0]-a[0])*t+N[0]*d,y,-(a[1]+(c[1]-a[1])*t+N[1]*d)],m=.12/L,y0=t=>{const p=w(t,0,.3);return Mundo.suelo(p[0],-p[2])+.05},y1=b.y1-.05;
+    const cara=(A_,op)=>{for(const i of[0,1,2,0,2,3]){P.push(...A_[i]);C.push(...k,op)}};
+    cara([w(m,y0(m),.16),w(1-m,y0(1-m),.16),w(1-m,y1,.16),w(m,y1,.16)],.5);cara([w(m,y1,.1),w(1-m,y1,.1),w(1-m,y1,1),w(m,y1,1)],.95)} // la franja de dalt es veu des de l'aire
+  const tot=new Set(costats.map(q=>q.b)),be=[...tot].filter(b=>descrita(b.id)||costats.some(q=>q.b===b&&!pendent(q))).length;faltaTxt=`${be} edificis de ${tot.size} ja tenen alguna façana feta amb foto. Falten ${falten} façanes i costats que donen al carrer. Vermell: no hi ha foto. Groc: ja l'has fet o apuntat, i encara s'ha de dibuixar.`;
+  const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(P,3)).setAttribute('color',new T.Float32BufferAttribute(C,4));
+  marques=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,toneMapped:false}));marques.renderOrder=3;marques.frustumCulled=false;v.E.add(marques);v.sucio()}
 // ---------- què s'ha tocat ----------
 const originals=(window.ARBRES||[]).map(a=>{const x=a[0]/10,n=a[1]/10,r=a[2]/10,t=+a[3];return{id:A.clau(x,n),x,n,w:r*2,h:t===0?.55+r*.85:t===2?3.4+r*1.1:2.4+r*1.75,especie:t===0?'arbust':'caducifoli'}}).filter(a=>!Mundo.parc.dins(a.x,a.n));
 const arbres=()=>{const de=new Set(),l=[];for(const k in A.dades){const d=A.dades[k];if(d.k==='arbre'){if(d.de)de.add(d.de);if(!d.tret)l.push({id:k,...d})}}for(const a of originals)if(!de.has(a.id))l.push(a);return l};
@@ -118,10 +139,11 @@ addEventListener('resize',()=>pintaAeria());
 // ---------- panell ----------
 const boto=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
 function pinta(){bot.setAttribute('aria-pressed',ed.actiu);document.body.classList.toggle('edita',ed.actiu);document.body.classList.toggle('fitxa',ed.actiu&&!!sel);if(seg)seg.hidden=!ed.actiu;document.getElementById('bar').hidden=ed.actiu&&!!sel;full.hidden=!ed.actiu||mou;if(mou)diu('Toca el lloc on ha d\'anar.',9000);marca();if(!ed.actiu)return;
-  if(!sel){full.style.bottom='';full.replaceChildren(el('h2',{textContent:'Arregla el poble'}),el('p',{textContent:error?'No s\'han pogut llegir els canvis desats. Tanca la pàgina i torna-la a obrir.':!llest?'Llegint els canvis desats…':missatge||'Toca un arbre, una casa o el terra i digues què hi ha de veritat.'}),el('p',{className:'est',textContent:llest?(canvis()?`${canvis()} ${canvis()===1?'canvi desat':'canvis desats'}. De moment només els veus tu.`:''):''}),...(llest?[enviaments()]:[]),tanca());full.style.bottom=`calc(${document.getElementById('bar').offsetHeight+22}px + env(safe-area-inset-bottom))`;return}
+  if(!sel){full.style.bottom='';full.replaceChildren(el('h2',{textContent:'Arregla el poble'}),el('p',{textContent:error?'No s\'han pogut llegir els canvis desats. Tanca la pàgina i torna-la a obrir.':!llest?'Llegint els canvis desats…':missatge||'Toca un arbre, una casa o el terra i digues què hi ha de veritat.'}),el('p',{className:'est',textContent:llest?(canvis()?`${canvis()} ${canvis()===1?'canvi desat':'canvis desats'}. De moment només els veus tu.`:''):''}),...(marques?[el('p',{textContent:faltaTxt})]:[]),...(llest?[el('div',{className:'fila'},boto(marques?'Treu les marques':'Marca les façanes que falten',()=>{marcaFaltes(!marques);pinta()})),enviaments()]:[]),tanca());full.style.bottom=`calc(${document.getElementById('bar').offsetHeight+22}px + env(safe-area-inset-bottom))`;return}
   full.style.bottom='';const d=dada(),q=d||sel,f=[];
   const carrer=sel.k==='casa'&&v.calle(sel.b.cx,sel.b.cn,r=>r.n,45);
   f.push(el('h2',{textContent:sel.k==='arbre'?(A.ESP[q.especie]||A.ESP.caducifoli)[0]:sel.k==='casa'?sel.b.n||(carrer?'Casa, '+carrer.r.n:'Casa'):d?'Nota':'Aquí'}));
+  if(sel.k==='casa'&&marques){const t=costats.filter(q=>q.b===sel.b),n=t.filter(pendent).length;if(t.length)f.push(el('p',{textContent:n?`Façanes sense resoldre: ${n} de ${t.length}.`:'Aquesta casa ja té totes les façanes resoltes.'}))}
   if(sel.k==='casa'&&sel.b.major)f.push(el('p',{textContent:'Aquesta casa ja segueix una foto. Escriu què hi falla o posa-hi una foto millor.'}));
   const inp=el('input',{type:'text',maxLength:400,enterKeyHint:'done',autocomplete:'off',placeholder:{arbre:'una figuera de 4 metres',casa:'3 plantes, de pedra',nota:'un pi, o la vorera és més ampla'}[sel.k]});inp.setAttribute('aria-label','Què hi ha de veritat');
   f.push(el('form',{onsubmit:e=>{e.preventDefault();inp.blur();fes(inp.value)}},inp,el('button',{type:'submit',textContent:'Fes-ho',className:'pri'})));

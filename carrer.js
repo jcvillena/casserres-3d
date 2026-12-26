@@ -108,7 +108,12 @@ prepara(D){for(const i of CASES_CREU){D.edificios[i].pedra=1;D.edificios[i].h=8.
     const C=PL||CASES[q.id]||{m:hash(q.id*1.3)<.5?1:2,h:6.4+1.7*hash(q.id*2.9),baix:[hash(q.id)<.5?'#4a3f38':'#c9cdd0',hash(q.id+5)<.5?.02:.98]};
     q.b.h=C.h;q.b.a=Math.atan2(pr.c[1]-pr.a[1],pr.c[0]-pr.a[0]);q.b.teules=true;q.b.major=new Map();
     for(const e of F)q.b.major.set(e.i,e===pr||e.L>1.5?1:2);for(const e of E)if(e.mitgera)q.b.major.set(e.i,2);
-    cases.push({q,C,pr,E:E.filter(e=>q.b.major.has(e.i))})}},
+    cases.push({q,C,pr,E:E.filter(e=>q.b.major.has(e.i))})}
+  // façanes que segueixen una foto: número de casa -> costats. La resta són inventades (ho fa servir l'editor per marcar les que falten)
+  this.fetes=new Map();for(const{q,C,pr}of cases){const s=new Set();if(C.e){if(Array.isArray(C.e))s.add(pr.i);else for(const k in C.e)if(C.e[k]&&C.e[k].length)s.add(+k)}this.fetes.set(q.id,s)}
+  if(PLACA[531]&&PLACA[531].em)this.fetes.get(531)?.delete(+Object.keys(PLACA[531].e).find(k=>+k!==PLACA[531].cara)); // la cara sud només s'hi veu a mitges
+  // l'ermita (porta) i l'església (façana de ponent) es dibuixen a part
+  for(const[id,x,n]of[[539,56.2,270.65],[323,-104.8,103.1]]){const p=D.edificios[id].p,P=[];for(let i=0;i<p.length;i+=2)P.push([p[i]/10,p[i+1]/10]);let A=0;P.forEach((a,i)=>{const c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]});if(A<0)P.reverse();const d=P.map((a,i)=>{const c=P[(i+1)%P.length];return Math.hypot((a[0]+c[0])/2-x,(a[1]+c[1])/2-n)});this.fetes.set(id,new Set([d.indexOf(Math.min(...d))]))}},
 malla(img,cap){
   // ---------- blocs de geometria per material ----------
   const mats={},B={},bloc=k=>B[k]||(B[k]={p:[],n:[],u:[],c:[]}),K=new T.Color(),cols=new Map(),col=c=>{let o=cols.get(c);if(!o){K.set(c);cols.set(c,o=[K.r,K.g,K.b])}return o};
