@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><title>Fotos caminant</title><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' blob:; worker-src 'self' blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10172b);--ink:light-dark(#131c3a,#eef1fb);--sua:light-dark(#4b557a,#b3bcdc);--blau:#1f45ad;--mapa:light-dark(#e9ecdf,#1a2338);--via:light-dark(#fff,#33405f);--falta:light-dark(#c4623c,#c96a45);--fet:light-dark(#8fa3d6,#5a73b5);--vist:#f2b632}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:22px 16px 40px;display:grid;gap:14px}h1{font:600 32px/1.1 Georgia,serif;margin:0}p{margin:0}ol{margin:0;padding-left:22px;display:grid;gap:6px}
+button{font:inherit;min-height:52px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--bg);color:inherit;padding:8px 16px;cursor:pointer}.pri{background:var(--blau);color:#fff;border-color:var(--blau);font-weight:600;font-size:19px}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--vist);outline-offset:2px}.mal{color:var(--falta);font-weight:600}
+#mapa{height:46vh;background:var(--mapa);border-radius:10px;overflow:hidden}svg{display:block;width:100%;height:100%}
+#k{position:fixed;inset:0;background:#000;color:#fff}#v{width:100%;height:100%;object-fit:contain;display:block}
+#dalt{position:absolute;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+#mm{width:min(38vw,38vh,190px);aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--mapa);border:2px solid #fff;flex:none}
+#txt{background:#000b;border-radius:12px;padding:8px 14px;text-align:right}#n{display:block;font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+#avis{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#ffd23f;color:#131c3a;font-weight:700;font-size:22px;border-radius:12px;padding:12px 18px;text-align:center;width:max-content;max-width:86vw}
+#baix{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center}#baix button{background:#000b;color:#fff;border-color:#fff9;min-height:62px;min-width:130px;font-weight:600}#baix #fi{background:var(--blau)}
+#llum{position:absolute;inset:0;border:8px solid #fff;opacity:0;pointer-events:none}#llum.x{animation:l .25s}@keyframes l{from{opacity:.9}}
+</style></head><body><main id="ini"><h1>Fotos caminant</h1>
+<p>Camina i el mòbil dispara sol cada pocs metres. No cal tocar res fins al final del carrer.</p>
+<ol><li>Posa't a la vorera de davant de les cases.</li><li>Toca «Comença» i apunta la càmera cap a les cases, de costat, no cap on camines.</li><li>Fes tot el carrer a pas tranquil. Per a l'altre costat, torna per l'altra vorera.</li><li>Toca «Acaba» i baixa el fitxer.</li></ol>
+<p><b>Vigila els cotxes:</b> mira el carrer, no la pantalla. El mòbil vibra una mica a cada foto.</p>
+<button class="pri" id="com">Comença</button><p id="est" role="status"></p>
+<section id="res" hidden style="display:grid;gap:12px"><p id="sum"></p><button class="pri" id="baixa"></button><div id="parts" style="display:grid;gap:8px"></div><p id="com2" hidden>Ara adjunta-ho al fil de Claude, des de Descàrregues.</p><button id="esb">Esborra les fotos d'aquest mòbil</button></section>
+<div id="mapa"></div><p style="color:var(--sua);font-size:15px">En taronja, les cases que falten. En groc, les que ja surten en alguna foto d'aquest passeig. En blau, les que ja estan fetes. Les fotos es queden al mòbil fins que tu envies el fitxer. Les que tenen gent es descarten i les matrícules es tapen.</p></main>
+<div id="k" hidden><video id="v" playsinline muted></video><div id="llum"></div><div id="dalt"><div id="mm"></div><div id="txt"><span id="n">0</span><span id="g"></span></div></div><div id="avis" role="status" hidden></div><div id="baix"><button id="pau">Pausa</button><button id="fi">Acaba</button></div></div>
+<script src="planol.js?v=1"></script><script src="passeig.js?v=1"></script></body></html>
